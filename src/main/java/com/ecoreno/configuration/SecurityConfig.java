@@ -5,7 +5,9 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -14,6 +16,7 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.config.Customizer;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 
@@ -31,8 +34,20 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
+    @Order(1)
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
+    public SecurityFilterChain securityFilterChainApi(HttpSecurity httpSecurity) throws Exception {
+        return httpSecurity
+                        .securityMatcher("/api/**")
+                        .csrf(csrf -> csrf.disable())
+                        .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                        .authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
+                        .oauth2ResourceServer((oauth2) -> oauth2.jwt(Customizer.withDefaults()))
+                        .build();
+    }
+
+    @Bean
+    public SecurityFilterChain securityFilterChainWeb(HttpSecurity httpSecurity) throws Exception {
         return httpSecurity
                         .authorizeHttpRequests(auth -> 
                             auth.requestMatchers("/login").permitAll()
