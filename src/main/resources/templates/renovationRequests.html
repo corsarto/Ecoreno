@@ -10,6 +10,21 @@
 <body>
     <main>
         <h1>Demandes de rénovations</h1>
+        <form method="get" th:action="@{/}">
+            <label for="status">Statut :</label>
+            <select id="status" name="status">
+                <option value="">Tous</option>
+                <option th:each="allStatus : ${listAllStatus}" th:value="${allStatus}" th:text="${allStatus.label}"
+                    th:selected="${allStatus == selectedStatus}"></option>
+            </select>
+            <label for="type">Type :</label>
+            <select id="type" name="renovationType">
+                <option value="">Tous</option>
+                <option th:each="allType : ${listAllType}" th:value="${allType}" th:text="${allType.label}"
+                    th:selected="${allType == selectedType}"></option>
+            </select>
+            <button type="submit">Filtrer</button>
+        </form>
         <table>
             <thead>
                 <tr>
