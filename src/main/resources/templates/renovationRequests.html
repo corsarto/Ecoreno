@@ -1,11 +1,36 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Demandes de rénovations</title>
 </head>
+
 <body>
-    <h1>Demandes de rénovations</h1>
+    <main>
+        <h1>Demandes de rénovations</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Référence</th>
+                    <th scope="col">Client</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Statut</th>
+                    <th scope="col">Responsable</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="requests : ${renovationRequests}">
+                    <td th:text="${requests.reference}"></td>
+                    <td th:text="${requests.client.name}"></td>
+                    <td th:text="${requests.renovationType.label}"></td>
+                    <td th:text="${requests.status.label}"></td>
+                    <td th:text="${requests.employee.name}"></td>
+                </tr>
+            </tbody>
+        </table>
+    </main>
 </body>
+
 </html>
