@@ -18,6 +18,7 @@ import com.ecoreno.model.employee.Employee;
 import com.ecoreno.model.employee.Role;
 import com.ecoreno.model.renovationrequest.RenovationRequest;
 import com.ecoreno.model.renovationrequest.RenovationType;
+import com.ecoreno.model.renovationrequest.Status;
 import com.ecoreno.service.RenovationRequestService;
 
 @WebMvcTest(RenovationRequestController.class)
@@ -45,5 +46,17 @@ public class RenovationRequestControllerTest {
                .andExpect(MockMvcResultMatchers.status().isOk())
                .andExpect(MockMvcResultMatchers.view().name("renovationRequests"))
                .andExpect(MockMvcResultMatchers.model().attribute("renovationRequests", List.of(renovationRequestOne, renovationRequestTwo)));
+    }
+
+    @Test 
+    @WithMockUser 
+    void returnsFilteredRenovationRequestsWhenStatusAndTypeAreGiven() throws Exception{
+        when(renovationRequestService.filterListByStatusAndOrType(Status.RECUE, RenovationType.CHAUFFAGE)).thenReturn(List.of(renovationRequestTwo));
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/").param("status", "RECUE").param("renovationType", "CHAUFFAGE"))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.view().name("renovationRequests"))
+                .andExpect(MockMvcResultMatchers.model().attribute("renovationRequests", List.of(renovationRequestTwo)));
+
     }
 }

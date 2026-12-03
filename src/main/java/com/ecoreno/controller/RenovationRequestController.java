@@ -2,7 +2,10 @@ package com.ecoreno.controller;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
+import com.ecoreno.model.renovationrequest.RenovationType;
+import com.ecoreno.model.renovationrequest.Status;
 import com.ecoreno.service.RenovationRequestService;
 
 import org.springframework.ui.Model;
@@ -17,8 +20,8 @@ public class RenovationRequestController {
     } 
 
     @GetMapping("/")
-    public String listOfAllRenovationRequest(Model model) {
-        model.addAttribute("renovationRequests", renovationRequestService.filterListByStatusAndOrType(null, null));
+    public String listOfAllRenovationRequest(@RequestParam(required = false) Status status, @RequestParam(required = false) RenovationType renovationType, Model model) {
+        model.addAttribute("renovationRequests", renovationRequestService.filterListByStatusAndOrType(status, renovationType));
         return "renovationRequests";
     }
 }
