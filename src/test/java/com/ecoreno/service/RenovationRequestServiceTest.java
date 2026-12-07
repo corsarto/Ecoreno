@@ -1,11 +1,14 @@
 package com.ecoreno.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,6 +22,8 @@ import com.ecoreno.model.employee.Role;
 import com.ecoreno.model.renovationrequest.RenovationRequest;
 import com.ecoreno.model.renovationrequest.RenovationType;
 import com.ecoreno.model.renovationrequest.Status;
+import com.ecoreno.repository.ClientRepository;
+import com.ecoreno.repository.EmployeeRepository;
 import com.ecoreno.repository.RenovationRequestRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -26,6 +31,10 @@ public class RenovationRequestServiceTest {
 
     @Mock 
     private RenovationRequestRepository renovationRequestRepository;
+    @Mock 
+    private ClientRepository clientRepository;
+    @Mock 
+    private EmployeeRepository employeeRepository;
 
     private RenovationRequestService renovationRequestService;
     private Client clientOne = new Client("Lucas Petit", "lucas.petit@example.com", "0656789012", "14 rue des Mimosas, 66000 Perpignan");
@@ -34,11 +43,13 @@ public class RenovationRequestServiceTest {
     private Employee employeeTwo = new Employee("Julie Moreau", "julie.moreau@ecoreno.test", "goodPassword", Role.ADMIN);
     private RenovationRequest renovationRequestOne = new RenovationRequest("REQ-2026-11-008", "Isolation des murs intérieurs d'une maison de 95 m² avec pose de panneaux isolants thermiques.", RenovationType.ISOLATION, clientOne, employeeTwo);
     private RenovationRequest renovationRequestTwo = new RenovationRequest("REQ-2026-11-009", "Remplacement d'un ancien système de chauffage électrique par une pompe à chaleur air-air réversible.", RenovationType.CHAUFFAGE, clientTwo, employeeOne);
+    private String date = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-"));
+    private String prefixTest = "REQ-" + date;
     
 
     @BeforeEach 
     void setUp() {
-        renovationRequestService = new RenovationRequestService(renovationRequestRepository);
+        renovationRequestService = new RenovationRequestService(renovationRequestRepository, clientRepository, employeeRepository);
     }
 
     @Test 
@@ -79,12 +90,27 @@ public class RenovationRequestServiceTest {
 
     @Test 
     void returnsGeneratedReference() {
-        String date = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-"));
-        String prefixTest = "REQ-" + date;
         when(renovationRequestRepository.countByReferenceStartingWith(prefixTest)).thenReturn(3L);
 
         String result = renovationRequestService.generateReference();
 
         assertThat(result).isEqualTo(prefixTest + "004");
+    }
+
+    @Test 
+    void returnsCreatedRenovationRequest() {
+        UUID clientId = UUID.randomUUID();
+        when(clientRepository.findById(clientId)).thenReturn(Optional.of(clientOne));
+        when(employeeRepository.findByEmail("julie.moreau@ecoreno.test")).thenReturn(Optional.of(employeeTwo));
+        when(renovationRequestRepository.save(any(RenovationRequest.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        RenovationRequest result = renovationRequestService.createRenovationRequest("Description Test", RenovationType.ISOLATION, clientId, "julie.moreau@ecoreno.test");
+
+        assertThat(result.getStatus()).isEqualTo(Status.RECUE);
+        assertThat(result.getClient()).isEqualTo(clientOne);
+        assertThat(result.getEmployee()).isEqualTo(employeeTwo);
+        assertThat(result.getDescription()).isEqualTo("Description Test");
+        assertThat(result.getRenovationType()).isEqualTo(RenovationType.ISOLATION);
+        assertThat(result.getReference()).isEqualTo(prefixTest + "001");
     }
 }
