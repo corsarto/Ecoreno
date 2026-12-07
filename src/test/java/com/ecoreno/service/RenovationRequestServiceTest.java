@@ -3,6 +3,8 @@ package com.ecoreno.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -35,7 +37,7 @@ public class RenovationRequestServiceTest {
     
 
     @BeforeEach 
-    private void setUp() {
+    void setUp() {
         renovationRequestService = new RenovationRequestService(renovationRequestRepository);
     }
 
@@ -73,5 +75,16 @@ public class RenovationRequestServiceTest {
         List<RenovationRequest> result = renovationRequestService.filterListByStatusAndOrType(Status.RECUE, RenovationType.CHAUFFAGE);
 
         assertThat(result).containsExactly(renovationRequestTwo);
+    }
+
+    @Test 
+    void returnsGeneratedReference() {
+        String date = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-"));
+        String prefixTest = "REQ-" + date;
+        when(renovationRequestRepository.countByReferenceStartingWith(prefixTest)).thenReturn(3L);
+
+        String result = renovationRequestService.generateReference();
+
+        assertThat(result).isEqualTo(prefixTest + "004");
     }
 }

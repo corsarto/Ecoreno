@@ -1,5 +1,7 @@
 package com.ecoreno.service;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -28,5 +30,13 @@ public class RenovationRequestService {
             return renovationRequestRepository.findByRenovationType(renovationType);
         }
         return renovationRequestRepository.findAll();
+    }
+
+    public String generateReference() {
+        String date = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-"));
+        String prefix = "REQ-" + date;
+        long monthlyCount = renovationRequestRepository.countByReferenceStartingWith(prefix);
+        long nextNumber = monthlyCount + 1;
+        return prefix + String.format("%03d", nextNumber);
     }
 }

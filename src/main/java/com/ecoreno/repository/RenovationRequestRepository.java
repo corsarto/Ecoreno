@@ -13,4 +13,5 @@ public interface RenovationRequestRepository extends JpaRepository<RenovationReq
     List<RenovationRequest> findByStatus(Status status);
     List<RenovationRequest> findByRenovationType(RenovationType renovationType);
     List<RenovationRequest> findByStatusAndRenovationType(Status status, RenovationType renovationType);
+    long countByReferenceStartingWith(String prefix);
 }
