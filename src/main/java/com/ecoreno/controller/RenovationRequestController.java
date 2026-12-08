@@ -1,8 +1,13 @@
 package com.ecoreno.controller;
 
 import com.ecoreno.service.ClientService;
+
+import java.util.UUID;
+
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.ecoreno.model.renovationrequest.RenovationType;
@@ -37,5 +42,11 @@ public class RenovationRequestController {
         model.addAttribute("listAllClient", clientService.findAllClients());
         model.addAttribute("listAllType", RenovationType.values());
         return "newRenovationRequest";
+    }
+
+    @PostMapping("/demandes/nouvelle")
+    public String createRenovationRequest(@RequestParam UUID client, @RequestParam RenovationType renovationType, @RequestParam String description, Authentication authentication) {
+        renovationRequestService.createRenovationRequest(description, renovationType, client, authentication.getName());
+        return "redirect:/";
     }
 }

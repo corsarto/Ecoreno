@@ -3,11 +3,14 @@ package com.ecoreno.controller;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -73,5 +76,15 @@ public class RenovationRequestControllerTest {
                 .andExpect(MockMvcResultMatchers.view().name("newRenovationRequest"))
                 .andExpect(MockMvcResultMatchers.model().attribute("listAllClient", List.of(clientOne, clientTwo)))
                 .andExpect(MockMvcResultMatchers.model().attribute("listAllType", RenovationType.values()));
+    }
+
+    @Test
+    @WithMockUser(username = "julie.moreau@ecoreno.test")
+    void redirectsToListWhenFormIsSubmitted() throws Exception{
+        UUID clientId = UUID.randomUUID();
+        mockMvc.perform(MockMvcRequestBuilders.post("/demandes/nouvelle").param("client", clientId.toString()).param("renovationType", "CHAUFFAGE").param("description", "Description test").with(SecurityMockMvcRequestPostProcessors.csrf()))
+                .andExpect(MockMvcResultMatchers.redirectedUrl("/"));
+
+        Mockito.verify(renovationRequestService).createRenovationRequest("Description test", RenovationType.CHAUFFAGE, clientId, "julie.moreau@ecoreno.test");
     }
 }
