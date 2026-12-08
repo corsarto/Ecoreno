@@ -1,5 +1,6 @@
 package com.ecoreno.controller;
 
+import com.ecoreno.service.ClientService;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -13,10 +14,12 @@ import org.springframework.ui.Model;
 @Controller 
 public class RenovationRequestController {
 
+    private final ClientService clientService;
     private final RenovationRequestService renovationRequestService;
 
-    public RenovationRequestController(RenovationRequestService renovationRequestService) {
+    public RenovationRequestController(RenovationRequestService renovationRequestService, ClientService clientService) {
         this.renovationRequestService = renovationRequestService;
+        this.clientService = clientService;
     } 
 
     @GetMapping("/")
@@ -27,5 +30,12 @@ public class RenovationRequestController {
         model.addAttribute("selectedStatus", status);
         model.addAttribute("selectedType", renovationType);
         return "renovationRequests";
+    }
+
+    @GetMapping("/demandes/nouvelle")
+    public String showRenovationRequestForm(Model model) {
+        model.addAttribute("listAllClient", clientService.findAllClients());
+        model.addAttribute("listAllType", RenovationType.values());
+        return "newRenovationRequest";
     }
 }

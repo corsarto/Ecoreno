@@ -19,6 +19,7 @@ import com.ecoreno.model.employee.Role;
 import com.ecoreno.model.renovationrequest.RenovationRequest;
 import com.ecoreno.model.renovationrequest.RenovationType;
 import com.ecoreno.model.renovationrequest.Status;
+import com.ecoreno.service.ClientService;
 import com.ecoreno.service.RenovationRequestService;
 
 @WebMvcTest(RenovationRequestController.class)
@@ -29,6 +30,8 @@ public class RenovationRequestControllerTest {
 
     @MockitoBean 
     private RenovationRequestService renovationRequestService;
+    @MockitoBean 
+    private ClientService clientService;
 
     private Client clientOne = new Client("Lucas Petit", "lucas.petit@example.com", "0656789012", "14 rue des Mimosas, 66000 Perpignan");
     private  Client clientTwo = new Client("Emma Laurent", "emma.laurent@example.com", "0678901234", "32 avenue Jean Jaurès, 34000 Montpellier");
@@ -58,5 +61,17 @@ public class RenovationRequestControllerTest {
                 .andExpect(MockMvcResultMatchers.view().name("renovationRequests"))
                 .andExpect(MockMvcResultMatchers.model().attribute("renovationRequests", List.of(renovationRequestTwo)));
 
+    }
+
+    @Test 
+    @WithMockUser 
+    void showNewRenovationRequest() throws Exception{
+        when(clientService.findAllClients()).thenReturn(List.of(clientOne, clientTwo));
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/demandes/nouvelle"))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.view().name("newRenovationRequest"))
+                .andExpect(MockMvcResultMatchers.model().attribute("listAllClient", List.of(clientOne, clientTwo)))
+                .andExpect(MockMvcResultMatchers.model().attribute("listAllType", RenovationType.values()));
     }
 }
