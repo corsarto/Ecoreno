@@ -1,6 +1,7 @@
 package com.ecoreno.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
@@ -112,5 +113,13 @@ public class RenovationRequestServiceTest {
         assertThat(result.getDescription()).isEqualTo("Description Test");
         assertThat(result.getRenovationType()).isEqualTo(RenovationType.ISOLATION);
         assertThat(result.getReference()).isEqualTo(prefixTest + "001");
+    }
+
+    @Test 
+    void throwsIllegalArgumentExceptionWhenClientDoesNotExist() {
+        UUID clientId = UUID.randomUUID();
+        when(clientRepository.findById(clientId)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> renovationRequestService.createRenovationRequest("Description Test", RenovationType.ISOLATION, clientId, "julie.moreau@ecoreno.test")).isInstanceOf(IllegalArgumentException.class);
     }
 }
