@@ -10,6 +10,19 @@
 <body>
     <main>
         <h1>Nouvelle demande</h1>
+        <form method="post" th:action="@{/demandes/nouvelle}">
+            <label for="client">Sélectionne un client :</label>
+            <select id="client" name="client">
+                <option th:each="allClients : ${listAllClient}" th:value="${allClients.id}" th:text="${allClients.name}"></option>
+            </select>
+            <label for="type">Choisis un type de rénovation :</label>
+            <select id="type" name="renovationType">
+                <option th:each="allType : ${listAllType}" th:value="${allType}" th:text="${allType.label}"></option>
+            </select>
+            <label for="description">Description :</label>
+            <textarea id="description" name="description" required></textarea>
+            <button type="submit">Créer</button>
+        </form>
     </main>
 </body>
 
