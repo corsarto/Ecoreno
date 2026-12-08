@@ -5,11 +5,13 @@ import static org.mockito.Mockito.when;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -48,7 +50,7 @@ public class ApiRenovationRequestControllerTest {
     }
 
     @Test 
-    void shouldReturnAllRenovationRequestsWhenNoFilterIsGiven() throws Exception {
+    void shouldReturnAllRenovationRequestsWhenNoFilterIsGiven() throws Exception{
         when(renovationRequestService.filterListByStatusAndOrType(null, null)).thenReturn(List.of(renovationRequestOne, renovationRequestTwo));
 
         mockMvc.perform(MockMvcRequestBuilders.get("/api/demandes").with(SecurityMockMvcRequestPostProcessors.jwt()))
@@ -66,5 +68,28 @@ public class ApiRenovationRequestControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$[0].client").value("Emma Laurent"));
 
+    }
+
+    @Test 
+    void shouldReturnCreatedWhenRequestIsValid() throws Exception{
+        UUID clientId = UUID.randomUUID();
+        when(renovationRequestService.createRenovationRequest("Isolation des murs intérieurs d'une maison de 95 m² avec pose de panneaux isolants thermiques.", RenovationType.ISOLATION, clientId, "user")).thenReturn(renovationRequestOne);
+
+        mockMvc.perform(MockMvcRequestBuilders
+                .post("/api/demandes")
+                .with(SecurityMockMvcRequestPostProcessors.jwt())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                        "clientId": "%s",
+                        "description": "Isolation des murs intérieurs d'une maison de 95 m² avec pose de panneaux isolants thermiques.",
+                        "renovationType": "ISOLATION"
+                    }
+                    """.formatted(clientId)))
+                    .andExpect(MockMvcResultMatchers.status().isCreated())
+                    .andExpect(MockMvcResultMatchers.jsonPath("reference").value("REQ-2026-11-008"))
+                    .andExpect(MockMvcResultMatchers.jsonPath("status").value("RECUE"))
+                    .andExpect(MockMvcResultMatchers.jsonPath("client").value("Lucas Petit"));
+                
     }
 }

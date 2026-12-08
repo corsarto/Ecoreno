@@ -2,10 +2,17 @@ package com.ecoreno.controller;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ecoreno.dto.CreateRenovationRequest;
 import com.ecoreno.dto.RenovationRequestResponse;
 import com.ecoreno.model.renovationrequest.RenovationRequest;
 import com.ecoreno.model.renovationrequest.RenovationType;
@@ -13,6 +20,7 @@ import com.ecoreno.model.renovationrequest.Status;
 import com.ecoreno.service.RenovationRequestService;
 
 @RestController
+@RequestMapping("/api/demandes")
 public class ApiRenovationRequestController {
 
     private final RenovationRequestService renovationRequestService;
@@ -21,10 +29,18 @@ public class ApiRenovationRequestController {
         this.renovationRequestService = renovationRequestService;
     }
 
-    @GetMapping("/api/demandes")
+    @GetMapping
     public List<RenovationRequestResponse> listRenovationRequests(@RequestParam(required = false) Status status, @RequestParam(required = false) RenovationType renovationType) {
         List<RenovationRequest> renovationRequestList = renovationRequestService.filterListByStatusAndOrType(status, renovationType);
         List<RenovationRequestResponse> renovationResponseList = renovationRequestList.stream().map(renovationRequest -> RenovationRequestResponse.from(renovationRequest)).toList();
         return renovationResponseList;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public RenovationRequestResponse createRenovationRequest(@RequestBody CreateRenovationRequest createRenovationRequest, Authentication authentication) {
+        RenovationRequest createdRenovation = renovationRequestService.createRenovationRequest(createRenovationRequest.description(), createRenovationRequest.renovationType(), createRenovationRequest.clientId(), authentication.getName());
+        RenovationRequestResponse createdRenovationResponse = RenovationRequestResponse.from(createdRenovation);
+        return createdRenovationResponse;
     }
 }
