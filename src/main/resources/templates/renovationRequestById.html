@@ -28,6 +28,7 @@
             <dt>Date de la dernière modification :</dt>
             <dd th:text="${#temporals.format(renovationRequestById.updatedAt, 'dd/MM/yyyy')}"></dd>         
         </dl>
+        <a th:href="@{/}">Retour à la liste</a>
     </main>
 </body>
 

@@ -37,7 +37,9 @@
             </thead>
             <tbody>
                 <tr th:each="requests : ${renovationRequests}">
-                    <td th:text="${requests.reference}"></td>
+                    <td>
+                        <a th:href="@{/demandes/{id}(id=${requests.id})}" th:text="${requests.reference}"></a>
+                    </td>
                     <td th:text="${requests.client.name}"></td>
                     <td th:text="${requests.renovationType.label}"></td>
                     <td th:text="${requests.status.label}"></td>
