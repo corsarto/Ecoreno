@@ -4,12 +4,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Détails d'une demande</title>
+    <title th:text="'Demande de rénovation ' + ${renovationRequestById.reference}"></title>
 </head>
 
 <body>
     <main>
-        <h1>Informations sur la demande de rénovations</h1>
+        <h1 th:text="'Demande de rénovation ' + ${renovationRequestById.reference}"></h1>
+        <dl>
+            <dt>Référence :</dt>
+            <dd th:text="${renovationRequestById.reference}"></dd>
+            <dt>Statut :</dt>
+            <dd th:text="${renovationRequestById.status.label}"></dd>
+            <dt>Client :</dt>
+            <dd th:text="${renovationRequestById.client.name}"></dd>
+            <dt>Type de rénovation :</dt>
+            <dd th:text="${renovationRequestById.renovationType.label}"></dd>
+            <dt>Description :</dt>
+            <dd th:text="${renovationRequestById.description}"></dd>
+            <dt>Montant estimé des réparations :</dt>
+            <dd th:text="${renovationRequestById.estimatedAmount != null} ? ${renovationRequestById.estimatedAmount} + ' €': 'Montant pas encore enregistré'"></dd>
+            <dt>Date de création de la demande :</dt>
+            <dd th:text="${#temporals.format(renovationRequestById.createdAt, 'dd/MM/yyyy')}"></dd>
+            <dt>Date de la dernière modification :</dt>
+            <dd th:text="${#temporals.format(renovationRequestById.updatedAt, 'dd/MM/yyyy')}"></dd>         
+        </dl>
     </main>
 </body>
 
