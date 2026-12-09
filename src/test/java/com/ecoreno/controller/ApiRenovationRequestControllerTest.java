@@ -110,6 +110,7 @@ public class ApiRenovationRequestControllerTest {
                     }
                     """.formatted(clientId)))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest())
-                    .andExpect(MockMvcResultMatchers.content().string("Client introuvable"));
+                    .andExpect(MockMvcResultMatchers.jsonPath("code").value(400))
+                    .andExpect(MockMvcResultMatchers.jsonPath("message").value("Client introuvable"));
     }
 }
