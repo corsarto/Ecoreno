@@ -16,6 +16,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
+import com.ecoreno.exception.RenovationRequestNotFoundException;
 import com.ecoreno.model.client.Client;
 import com.ecoreno.model.employee.Employee;
 import com.ecoreno.model.employee.Role;
@@ -98,5 +99,15 @@ public class RenovationRequestControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.view().name("renovationRequestById"))
                 .andExpect(MockMvcResultMatchers.model().attribute("renovationRequestById", renovationRequestOne));
+    }
+
+    @Test 
+    @WithMockUser 
+    void returnsNotFoundWhenRenovationRequestIsUnknown() throws Exception{
+        UUID renovationRequestId = UUID.randomUUID();
+        when(renovationRequestService.findRenovationRequestById(renovationRequestId)).thenThrow(RenovationRequestNotFoundException.class);
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/demandes/{id}", renovationRequestId))
+                .andExpect(MockMvcResultMatchers.status().isNotFound());
     }
 }
