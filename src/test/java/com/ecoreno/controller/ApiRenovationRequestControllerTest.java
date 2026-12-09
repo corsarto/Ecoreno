@@ -92,4 +92,24 @@ public class ApiRenovationRequestControllerTest {
                     .andExpect(MockMvcResultMatchers.jsonPath("client").value("Lucas Petit"));
                 
     }
+
+    @Test 
+    void shouldReturnBadRequestWhenClientIsUnknown() throws Exception{
+        UUID clientId = UUID.randomUUID();
+        when(renovationRequestService.createRenovationRequest("Isolation des murs intérieurs d'une maison de 95 m² avec pose de panneaux isolants thermiques.", RenovationType.ISOLATION, clientId, "user")).thenThrow(new IllegalArgumentException("Client introuvable"));
+
+        mockMvc.perform(MockMvcRequestBuilders
+                .post("/api/demandes")
+                .with(SecurityMockMvcRequestPostProcessors.jwt())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                        "clientId": "%s",
+                        "description": "Isolation des murs intérieurs d'une maison de 95 m² avec pose de panneaux isolants thermiques.",
+                        "renovationType": "ISOLATION"
+                    }
+                    """.formatted(clientId)))
+                    .andExpect(MockMvcResultMatchers.status().isBadRequest())
+                    .andExpect(MockMvcResultMatchers.content().string("Client introuvable"));
+    }
 }
