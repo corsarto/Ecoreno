@@ -87,4 +87,16 @@ public class RenovationRequestControllerTest {
 
         Mockito.verify(renovationRequestService).createRenovationRequest("Description test", RenovationType.CHAUFFAGE, clientId, "julie.moreau@ecoreno.test");
     }
+
+    @Test 
+    @WithMockUser
+    void showRenovationRequestWithId() throws Exception{
+        UUID renovationRequestId = UUID.randomUUID();
+        when(renovationRequestService.findRenovationRequestById(renovationRequestId)).thenReturn(renovationRequestOne);
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/demandes/{id}", renovationRequestId))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.view().name("renovationRequestById"))
+                .andExpect(MockMvcResultMatchers.model().attribute("renovationRequestById", renovationRequestOne));
+    }
 }

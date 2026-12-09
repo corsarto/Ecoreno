@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -48,5 +49,11 @@ public class RenovationRequestController {
     public String createRenovationRequest(@RequestParam UUID client, @RequestParam RenovationType renovationType, @RequestParam String description, Authentication authentication) {
         renovationRequestService.createRenovationRequest(description, renovationType, client, authentication.getName());
         return "redirect:/";
+    }
+
+    @GetMapping ("/demandes/{id}")
+    public String showRenovationRequestWithId(@PathVariable UUID id, Model model) {
+        model.addAttribute("renovationRequestById", renovationRequestService.findRenovationRequestById(id));
+        return "renovationRequestById";
     }
 }
