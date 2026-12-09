@@ -17,4 +17,11 @@ public class ApiExceptionHandler {
         ErrorResponse errorResponse = new ErrorResponse(HttpStatus.BAD_REQUEST.value(), illegalArgumentException.getMessage());
         return errorResponse;
     }
+
+    @ExceptionHandler(RenovationRequestNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErrorResponse handleRenovationRequestNotFoundException(RenovationRequestNotFoundException renovationRequestNotFoundException) {
+        ErrorResponse errorResponse = new ErrorResponse(HttpStatus.NOT_FOUND.value(), renovationRequestNotFoundException.getMessage());
+        return errorResponse;
+    }
 }

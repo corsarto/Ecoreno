@@ -1,10 +1,12 @@
 package com.ecoreno.controller;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -42,5 +44,12 @@ public class ApiRenovationRequestController {
         RenovationRequest createdRenovation = renovationRequestService.createRenovationRequest(createRenovationRequest.description(), createRenovationRequest.renovationType(), createRenovationRequest.clientId(), authentication.getName());
         RenovationRequestResponse createdRenovationResponse = RenovationRequestResponse.from(createdRenovation);
         return createdRenovationResponse;
+    }
+
+    @GetMapping("/{id}")
+    public RenovationRequestResponse getRenovationRequest(@PathVariable UUID id) {
+        RenovationRequest renovationRequestById = renovationRequestService.findRenovationRequestById(id);
+        RenovationRequestResponse renovationRequestByIdResponse = RenovationRequestResponse.from(renovationRequestById);
+        return renovationRequestByIdResponse;
     }
 }
