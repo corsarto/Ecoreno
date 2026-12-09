@@ -17,6 +17,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.ecoreno.exception.RenovationRequestNotFoundException;
 import com.ecoreno.model.client.Client;
 import com.ecoreno.model.employee.Employee;
 import com.ecoreno.model.employee.Role;
@@ -121,5 +122,23 @@ public class RenovationRequestServiceTest {
         when(clientRepository.findById(clientId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> renovationRequestService.createRenovationRequest("Description Test", RenovationType.ISOLATION, clientId, "julie.moreau@ecoreno.test")).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test 
+    void returnsRenovationRequestWhenFindById() {
+        UUID renovationRequestId = UUID.randomUUID();
+        when(renovationRequestRepository.findById(renovationRequestId)).thenReturn(Optional.of(renovationRequestOne));
+
+        RenovationRequest result = renovationRequestService.findRenovationRequestById(renovationRequestId);
+
+        assertThat(result).isSameAs(renovationRequestOne);
+    }
+
+    @Test 
+    void throwsRenovationRequestNotFoundExceptionWhenRenovationRequestIdUnknown() {
+        UUID renovationRequestId = UUID.randomUUID();
+        when(renovationRequestRepository.findById(renovationRequestId)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> renovationRequestService.findRenovationRequestById(renovationRequestId)).isInstanceOf(RenovationRequestNotFoundException.class);
     }
 }

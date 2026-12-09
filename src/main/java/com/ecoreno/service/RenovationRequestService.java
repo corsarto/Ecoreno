@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
+import com.ecoreno.exception.RenovationRequestNotFoundException;
 import com.ecoreno.model.client.Client;
 import com.ecoreno.model.employee.Employee;
 import com.ecoreno.model.renovationrequest.RenovationRequest;
@@ -54,5 +55,10 @@ public class RenovationRequestService {
         Employee employee = employeeRepository.findByEmail(employeeEmail).orElseThrow(() -> new IllegalStateException("Employé introuvable"));
         RenovationRequest newRenovationRequest = new RenovationRequest(generateReference(), description, renovationType, client, employee);
         return renovationRequestRepository.save(newRenovationRequest);
+    }
+
+    public RenovationRequest findRenovationRequestById(UUID id) {
+        RenovationRequest renovationRequest = renovationRequestRepository.findById(id).orElseThrow(() -> new RenovationRequestNotFoundException("Demande de rénovation introuvable"));
+        return renovationRequest;
     }
 }
