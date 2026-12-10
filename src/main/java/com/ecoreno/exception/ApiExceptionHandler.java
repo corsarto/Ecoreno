@@ -14,14 +14,26 @@ public class ApiExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse handleIllegalArgumentException(IllegalArgumentException illegalArgumentException) {
-        ErrorResponse errorResponse = new ErrorResponse(HttpStatus.BAD_REQUEST.value(), illegalArgumentException.getMessage());
+        ErrorResponse errorResponse = new ErrorResponse(HttpStatus.BAD_REQUEST.value(),
+                illegalArgumentException.getMessage());
         return errorResponse;
     }
 
     @ExceptionHandler(RenovationRequestNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ErrorResponse handleRenovationRequestNotFoundException(RenovationRequestNotFoundException renovationRequestNotFoundException) {
-        ErrorResponse errorResponse = new ErrorResponse(HttpStatus.NOT_FOUND.value(), renovationRequestNotFoundException.getMessage());
+    public ErrorResponse handleRenovationRequestNotFoundException(
+            RenovationRequestNotFoundException renovationRequestNotFoundException) {
+        ErrorResponse errorResponse = new ErrorResponse(HttpStatus.NOT_FOUND.value(),
+                renovationRequestNotFoundException.getMessage());
+        return errorResponse;
+    }
+
+    @ExceptionHandler(RenovationRequestForbiddenException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ErrorResponse handleRenovationRequestForbiddenException(
+            RenovationRequestForbiddenException renovationRequestForbiddenException) {
+        ErrorResponse errorResponse = new ErrorResponse(HttpStatus.FORBIDDEN.value(),
+                renovationRequestForbiddenException.getMessage());
         return errorResponse;
     }
 }

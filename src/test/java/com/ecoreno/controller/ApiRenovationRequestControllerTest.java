@@ -19,6 +19,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
 import com.ecoreno.configuration.SecurityConfig;
+import com.ecoreno.exception.RenovationRequestForbiddenException;
 import com.ecoreno.exception.RenovationRequestNotFoundException;
 import com.ecoreno.model.client.Client;
 import com.ecoreno.model.employee.Employee;
@@ -181,5 +182,28 @@ public class ApiRenovationRequestControllerTest {
                                                                 }
                                                                 """))
                                 .andExpect(MockMvcResultMatchers.status().isOk());
+        }
+
+        @Test
+        void shouldReturnForbiddenWhenEmployeeIsNotResponsible() throws Exception {
+                UUID renovationRequestId = UUID.randomUUID();
+                when(renovationRequestService.updateRenovationRequest(renovationRequestId, Status.EN_QUALIFICATION,
+                                "Description modifier test", new BigDecimal("240.00"), "user"))
+                                .thenThrow(new RenovationRequestForbiddenException("Modification impossible"));
+
+                mockMvc.perform(MockMvcRequestBuilders.put("/api/demandes/{id}", renovationRequestId)
+                                .with(SecurityMockMvcRequestPostProcessors.jwt())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                                """
+                                                                {
+                                                                "status": "EN_QUALIFICATION",
+                                                                "description": "Description modifier test",
+                                                                "estimatedAmount": 240.00
+                                                                }
+                                                                """))
+                                .andExpect(MockMvcResultMatchers.status().isForbidden())
+                                .andExpect(MockMvcResultMatchers.jsonPath("code").value(403))
+                                .andExpect(MockMvcResultMatchers.jsonPath("message").value("Modification impossible"));
         }
 }
