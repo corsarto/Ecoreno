@@ -4,6 +4,7 @@ import static org.mockito.Mockito.when;
 
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -31,130 +32,154 @@ import com.ecoreno.service.RenovationRequestService;
 @Import(SecurityConfig.class)
 public class ApiRenovationRequestControllerTest {
 
-    @Autowired
-    private MockMvc mockMvc;
+        @Autowired
+        private MockMvc mockMvc;
 
-    @MockitoBean
-    private RenovationRequestService renovationRequestService;
+        @MockitoBean
+        private RenovationRequestService renovationRequestService;
 
-    private Client clientOne = new Client("Lucas Petit", "lucas.petit@example.com", "0656789012",
-            "14 rue des Mimosas, 66000 Perpignan");
-    private Client clientTwo = new Client("Emma Laurent", "emma.laurent@example.com", "0678901234",
-            "32 avenue Jean Jaurès, 34000 Montpellier");
-    private Employee employeeOne = new Employee("Nicolas", "nicolas.bernard@ecoreno.test", "goodPassword",
-            Role.EMPLOYE);
-    private Employee employeeTwo = new Employee("Julie", "julie.moreau@ecoreno.test", "goodPassword", Role.ADMIN);
-    private RenovationRequest renovationRequestOne = new RenovationRequest("REQ-2026-11-008",
-            "Isolation des murs intérieurs d'une maison de 95 m² avec pose de panneaux isolants thermiques.",
-            RenovationType.ISOLATION, clientOne, employeeTwo);
-    private RenovationRequest renovationRequestTwo = new RenovationRequest("REQ-2026-11-009",
-            "Remplacement d'un ancien système de chauffage électrique par une pompe à chaleur air-air réversible.",
-            RenovationType.CHAUFFAGE, clientTwo, employeeOne);
+        private Client clientOne = new Client("Lucas Petit", "lucas.petit@example.com", "0656789012",
+                        "14 rue des Mimosas, 66000 Perpignan");
+        private Client clientTwo = new Client("Emma Laurent", "emma.laurent@example.com", "0678901234",
+                        "32 avenue Jean Jaurès, 34000 Montpellier");
+        private Employee employeeOne = new Employee("Nicolas", "nicolas.bernard@ecoreno.test", "goodPassword",
+                        Role.EMPLOYE);
+        private Employee employeeTwo = new Employee("Julie", "julie.moreau@ecoreno.test", "goodPassword", Role.ADMIN);
+        private RenovationRequest renovationRequestOne = new RenovationRequest("REQ-2026-11-008",
+                        "Isolation des murs intérieurs d'une maison de 95 m² avec pose de panneaux isolants thermiques.",
+                        RenovationType.ISOLATION, clientOne, employeeTwo);
+        private RenovationRequest renovationRequestTwo = new RenovationRequest("REQ-2026-11-009",
+                        "Remplacement d'un ancien système de chauffage électrique par une pompe à chaleur air-air réversible.",
+                        RenovationType.CHAUFFAGE, clientTwo, employeeOne);
 
-    @Test
-    void shouldReturnUnauthorizedWhenNoTokenIsGiven() throws Exception {
-        mockMvc.perform(MockMvcRequestBuilders.get("/api/demandes"))
-                .andExpect(MockMvcResultMatchers.status().isUnauthorized());
-    }
+        @Test
+        void shouldReturnUnauthorizedWhenNoTokenIsGiven() throws Exception {
+                mockMvc.perform(MockMvcRequestBuilders.get("/api/demandes"))
+                                .andExpect(MockMvcResultMatchers.status().isUnauthorized());
+        }
 
-    @Test
-    void shouldReturnAllRenovationRequestsWhenNoFilterIsGiven() throws Exception {
-        when(renovationRequestService.filterListByStatusAndOrType(null, null))
-                .thenReturn(List.of(renovationRequestOne, renovationRequestTwo));
+        @Test
+        void shouldReturnAllRenovationRequestsWhenNoFilterIsGiven() throws Exception {
+                when(renovationRequestService.filterListByStatusAndOrType(null, null))
+                                .thenReturn(List.of(renovationRequestOne, renovationRequestTwo));
 
-        mockMvc.perform(MockMvcRequestBuilders.get("/api/demandes").with(SecurityMockMvcRequestPostProcessors.jwt()))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$[0].reference").value("REQ-2026-11-008"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$[1].client").value("Emma Laurent"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$[0].employee").value("Julie"));
-    }
+                mockMvc.perform(MockMvcRequestBuilders.get("/api/demandes")
+                                .with(SecurityMockMvcRequestPostProcessors.jwt()))
+                                .andExpect(MockMvcResultMatchers.status().isOk())
+                                .andExpect(MockMvcResultMatchers.jsonPath("$[0].reference").value("REQ-2026-11-008"))
+                                .andExpect(MockMvcResultMatchers.jsonPath("$[1].client").value("Emma Laurent"))
+                                .andExpect(MockMvcResultMatchers.jsonPath("$[0].employee").value("Julie"));
+        }
 
-    @Test
-    void shouldReturnFilteredRenovationRequestsWhenStatusAndTypeAreGiven() throws Exception {
-        when(renovationRequestService.filterListByStatusAndOrType(Status.RECUE, RenovationType.CHAUFFAGE))
-                .thenReturn(List.of(renovationRequestTwo));
+        @Test
+        void shouldReturnFilteredRenovationRequestsWhenStatusAndTypeAreGiven() throws Exception {
+                when(renovationRequestService.filterListByStatusAndOrType(Status.RECUE, RenovationType.CHAUFFAGE))
+                                .thenReturn(List.of(renovationRequestTwo));
 
-        mockMvc.perform(MockMvcRequestBuilders.get("/api/demandes").param("status", "RECUE")
-                .param("renovationType", "CHAUFFAGE").with(SecurityMockMvcRequestPostProcessors.jwt()))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$[0].client").value("Emma Laurent"));
+                mockMvc.perform(MockMvcRequestBuilders.get("/api/demandes").param("status", "RECUE")
+                                .param("renovationType", "CHAUFFAGE").with(SecurityMockMvcRequestPostProcessors.jwt()))
+                                .andExpect(MockMvcResultMatchers.status().isOk())
+                                .andExpect(MockMvcResultMatchers.jsonPath("$[0].client").value("Emma Laurent"));
 
-    }
+        }
 
-    @Test
-    void shouldReturnCreatedWhenRequestIsValid() throws Exception {
-        UUID clientId = UUID.randomUUID();
-        when(renovationRequestService.createRenovationRequest(
-                "Isolation des murs intérieurs d'une maison de 95 m² avec pose de panneaux isolants thermiques.",
-                RenovationType.ISOLATION, clientId, "user")).thenReturn(renovationRequestOne);
+        @Test
+        void shouldReturnCreatedWhenRequestIsValid() throws Exception {
+                UUID clientId = UUID.randomUUID();
+                when(renovationRequestService.createRenovationRequest(
+                                "Isolation des murs intérieurs d'une maison de 95 m² avec pose de panneaux isolants thermiques.",
+                                RenovationType.ISOLATION, clientId, "user")).thenReturn(renovationRequestOne);
 
-        mockMvc.perform(MockMvcRequestBuilders
-                .post("/api/demandes")
-                .with(SecurityMockMvcRequestPostProcessors.jwt())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(
-                        """
-                                {
-                                    "clientId": "%s",
-                                    "description": "Isolation des murs intérieurs d'une maison de 95 m² avec pose de panneaux isolants thermiques.",
-                                    "renovationType": "ISOLATION"
-                                }
-                                """
-                                .formatted(clientId)))
-                .andExpect(MockMvcResultMatchers.status().isCreated())
-                .andExpect(MockMvcResultMatchers.jsonPath("reference").value("REQ-2026-11-008"))
-                .andExpect(MockMvcResultMatchers.jsonPath("status").value("RECUE"))
-                .andExpect(MockMvcResultMatchers.jsonPath("client").value("Lucas Petit"));
+                mockMvc.perform(MockMvcRequestBuilders
+                                .post("/api/demandes")
+                                .with(SecurityMockMvcRequestPostProcessors.jwt())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                                """
+                                                                {
+                                                                    "clientId": "%s",
+                                                                    "description": "Isolation des murs intérieurs d'une maison de 95 m² avec pose de panneaux isolants thermiques.",
+                                                                    "renovationType": "ISOLATION"
+                                                                }
+                                                                """
+                                                                .formatted(clientId)))
+                                .andExpect(MockMvcResultMatchers.status().isCreated())
+                                .andExpect(MockMvcResultMatchers.jsonPath("reference").value("REQ-2026-11-008"))
+                                .andExpect(MockMvcResultMatchers.jsonPath("status").value("RECUE"))
+                                .andExpect(MockMvcResultMatchers.jsonPath("client").value("Lucas Petit"));
 
-    }
+        }
 
-    @Test
-    void shouldReturnBadRequestWhenClientIsUnknown() throws Exception {
-        UUID clientId = UUID.randomUUID();
-        when(renovationRequestService.createRenovationRequest(
-                "Isolation des murs intérieurs d'une maison de 95 m² avec pose de panneaux isolants thermiques.",
-                RenovationType.ISOLATION, clientId, "user"))
-                .thenThrow(new IllegalArgumentException("Client introuvable"));
+        @Test
+        void shouldReturnBadRequestWhenClientIsUnknown() throws Exception {
+                UUID clientId = UUID.randomUUID();
+                when(renovationRequestService.createRenovationRequest(
+                                "Isolation des murs intérieurs d'une maison de 95 m² avec pose de panneaux isolants thermiques.",
+                                RenovationType.ISOLATION, clientId, "user"))
+                                .thenThrow(new IllegalArgumentException("Client introuvable"));
 
-        mockMvc.perform(MockMvcRequestBuilders
-                .post("/api/demandes")
-                .with(SecurityMockMvcRequestPostProcessors.jwt())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(
-                        """
-                                {
-                                    "clientId": "%s",
-                                    "description": "Isolation des murs intérieurs d'une maison de 95 m² avec pose de panneaux isolants thermiques.",
-                                    "renovationType": "ISOLATION"
-                                }
-                                """
-                                .formatted(clientId)))
-                .andExpect(MockMvcResultMatchers.status().isBadRequest())
-                .andExpect(MockMvcResultMatchers.jsonPath("code").value(400))
-                .andExpect(MockMvcResultMatchers.jsonPath("message").value("Client introuvable"));
-    }
+                mockMvc.perform(MockMvcRequestBuilders
+                                .post("/api/demandes")
+                                .with(SecurityMockMvcRequestPostProcessors.jwt())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                                """
+                                                                {
+                                                                    "clientId": "%s",
+                                                                    "description": "Isolation des murs intérieurs d'une maison de 95 m² avec pose de panneaux isolants thermiques.",
+                                                                    "renovationType": "ISOLATION"
+                                                                }
+                                                                """
+                                                                .formatted(clientId)))
+                                .andExpect(MockMvcResultMatchers.status().isBadRequest())
+                                .andExpect(MockMvcResultMatchers.jsonPath("code").value(400))
+                                .andExpect(MockMvcResultMatchers.jsonPath("message").value("Client introuvable"));
+        }
 
-    @Test
-    void shouldReturnOkWhenRequestExists() throws Exception {
-        UUID renovationRequestId = UUID.randomUUID();
-        when(renovationRequestService.findRenovationRequestById(renovationRequestId)).thenReturn(renovationRequestOne);
+        @Test
+        void shouldReturnOkWhenRequestExists() throws Exception {
+                UUID renovationRequestId = UUID.randomUUID();
+                when(renovationRequestService.findRenovationRequestById(renovationRequestId))
+                                .thenReturn(renovationRequestOne);
 
-        mockMvc.perform(MockMvcRequestBuilders.get("/api/demandes/{id}", renovationRequestId)
-                .with(SecurityMockMvcRequestPostProcessors.jwt()))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("reference").value("REQ-2026-11-008"));
-    }
+                mockMvc.perform(MockMvcRequestBuilders.get("/api/demandes/{id}", renovationRequestId)
+                                .with(SecurityMockMvcRequestPostProcessors.jwt()))
+                                .andExpect(MockMvcResultMatchers.status().isOk())
+                                .andExpect(MockMvcResultMatchers.jsonPath("reference").value("REQ-2026-11-008"));
+        }
 
-    @Test
-    void shouldReturnNotFoundWhenIdUnknown() throws Exception {
-        UUID renovationRequestId = UUID.randomUUID();
-        when(renovationRequestService.findRenovationRequestById(renovationRequestId))
-                .thenThrow(new RenovationRequestNotFoundException("Demande introuvable"));
+        @Test
+        void shouldReturnNotFoundWhenIdUnknown() throws Exception {
+                UUID renovationRequestId = UUID.randomUUID();
+                when(renovationRequestService.findRenovationRequestById(renovationRequestId))
+                                .thenThrow(new RenovationRequestNotFoundException("Demande introuvable"));
 
-        mockMvc.perform(MockMvcRequestBuilders.get("/api/demandes/{id}", renovationRequestId)
-                .with(SecurityMockMvcRequestPostProcessors.jwt()))
-                .andExpect(MockMvcResultMatchers.status().isNotFound())
-                .andExpect(MockMvcResultMatchers.jsonPath("code").value(404))
-                .andExpect(MockMvcResultMatchers.jsonPath("message").value("Demande introuvable"));
-    }
+                mockMvc.perform(MockMvcRequestBuilders.get("/api/demandes/{id}", renovationRequestId)
+                                .with(SecurityMockMvcRequestPostProcessors.jwt()))
+                                .andExpect(MockMvcResultMatchers.status().isNotFound())
+                                .andExpect(MockMvcResultMatchers.jsonPath("code").value(404))
+                                .andExpect(MockMvcResultMatchers.jsonPath("message").value("Demande introuvable"));
+        }
+
+        @Test
+        void shouldReturnOkWhenRenovationRequestUpdated() throws Exception {
+                UUID renovationRequestId = UUID.randomUUID();
+                when(renovationRequestService.updateRenovationRequest(renovationRequestId, Status.EN_QUALIFICATION,
+                                "Description modifier test", new BigDecimal("240.00"), "user"))
+                                .thenReturn(renovationRequestTwo);
+
+                mockMvc.perform(MockMvcRequestBuilders
+                                .put("/api/demandes/{id}", renovationRequestId)
+                                .with(SecurityMockMvcRequestPostProcessors.jwt())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                                """
+                                                                {
+                                                                "status": "EN_QUALIFICATION",
+                                                                "description": "Description modifier test",
+                                                                "estimatedAmount": 240.00
+                                                                }
+                                                                """))
+                                .andExpect(MockMvcResultMatchers.status().isOk());
+        }
 }
