@@ -36,4 +36,13 @@ public class ApiExceptionHandler {
                 renovationRequestForbiddenException.getMessage());
         return errorResponse;
     }
+
+    @ExceptionHandler(RenovationRequestStatusTransitionBadRequestException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleRenovationRequestStatusTransitionBadRequestException(
+            RenovationRequestStatusTransitionBadRequestException renovationRequestStatusTransitionBadRequestException) {
+        ErrorResponse errorResponse = new ErrorResponse(HttpStatus.BAD_REQUEST.value(),
+                renovationRequestStatusTransitionBadRequestException.getMessage());
+        return errorResponse;
+    }
 }

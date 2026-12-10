@@ -21,6 +21,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import com.ecoreno.configuration.SecurityConfig;
 import com.ecoreno.exception.RenovationRequestForbiddenException;
 import com.ecoreno.exception.RenovationRequestNotFoundException;
+import com.ecoreno.exception.RenovationRequestStatusTransitionBadRequestException;
 import com.ecoreno.model.client.Client;
 import com.ecoreno.model.employee.Employee;
 import com.ecoreno.model.employee.Role;
@@ -205,5 +206,28 @@ public class ApiRenovationRequestControllerTest {
                                 .andExpect(MockMvcResultMatchers.status().isForbidden())
                                 .andExpect(MockMvcResultMatchers.jsonPath("code").value(403))
                                 .andExpect(MockMvcResultMatchers.jsonPath("message").value("Modification impossible"));
+        }
+
+        @Test
+        void shouldReturnBadRequestWhenTransitionIsNotAllowed() throws Exception {
+                UUID renovationRequestId = UUID.randomUUID();
+                when(renovationRequestService.updateRenovationRequest(renovationRequestId, Status.PLANIFIEE,
+                                "Description modifier test", new BigDecimal("240.00"), "user"))
+                                .thenThrow(new RenovationRequestStatusTransitionBadRequestException("Modification du statut impossible"));
+
+                mockMvc.perform(MockMvcRequestBuilders.put("/api/demandes/{id}", renovationRequestId)
+                                .with(SecurityMockMvcRequestPostProcessors.jwt())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                                """
+                                                                {
+                                                                "status": "PLANIFIEE",
+                                                                "description": "Description modifier test",
+                                                                "estimatedAmount": 240.00
+                                                                }
+                                                                """))
+                                .andExpect(MockMvcResultMatchers.status().isBadRequest())
+                                .andExpect(MockMvcResultMatchers.jsonPath("code").value(400))
+                                .andExpect(MockMvcResultMatchers.jsonPath("message").value("Modification du statut impossible"));
         }
 }
