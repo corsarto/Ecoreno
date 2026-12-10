@@ -22,12 +22,28 @@
             <dt>Description :</dt>
             <dd th:text="${renovationRequestById.description}"></dd>
             <dt>Montant estimé des réparations :</dt>
-            <dd th:text="${renovationRequestById.estimatedAmount != null} ? ${renovationRequestById.estimatedAmount} + ' €': 'Montant pas encore enregistré'"></dd>
+            <dd
+                th:text="${renovationRequestById.estimatedAmount != null} ? ${renovationRequestById.estimatedAmount} + ' €': 'Montant pas encore enregistré'">
+            </dd>
             <dt>Date de création de la demande :</dt>
             <dd th:text="${#temporals.format(renovationRequestById.createdAt, 'dd/MM/yyyy')}"></dd>
             <dt>Date de la dernière modification :</dt>
-            <dd th:text="${#temporals.format(renovationRequestById.updatedAt, 'dd/MM/yyyy')}"></dd>         
+            <dd th:text="${#temporals.format(renovationRequestById.updatedAt, 'dd/MM/yyyy')}"></dd>
         </dl>
+        <h2>Modifier la demande</h2>
+        <form method="post" th:action="@{/demandes/{id}(id=${renovationRequestById.id})}">
+            <label for="status">Statut :</label>
+            <select id="status" name="status">
+                <option value="" th:text="${renovationRequestById.status.label}"></option>
+                <option th:each="status: ${statusList}" th:value="${status}" th:text="${status.label}"></option>
+            </select>
+            <label for="description">Description :</label>
+            <textarea th:text="${renovationRequestById.description}" id="description" name="description"></textarea>
+            <label for="estimatedAmount">Montant estimé :</label>
+            <input type="number" step="0.01" th:value="${renovationRequestById.estimatedAmount}" id="estimatedAmount"
+                name="estimatedAmount" />
+            <button type="submit">Enregistrer</button>
+        </form>
         <a th:href="@{/}">Retour à la liste</a>
     </main>
 </body>
