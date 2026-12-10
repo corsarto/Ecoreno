@@ -2,6 +2,7 @@ package com.ecoreno.controller;
 
 import static org.mockito.Mockito.when;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -109,5 +110,15 @@ public class RenovationRequestControllerTest {
 
         mockMvc.perform(MockMvcRequestBuilders.get("/demandes/{id}", renovationRequestId))
                 .andExpect(MockMvcResultMatchers.status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(username = "nicolas.bernard@ecoreno.test")
+    void redirectsToDetailWhenUpdateFormIsSubmitted() throws Exception{
+        UUID renovationId = UUID.randomUUID();
+        mockMvc.perform(MockMvcRequestBuilders.post("/demandes/{id}", renovationId).param("status", "EN_QUALIFICATION").param("description", "Description modifier").param("estimatedAmount", "287.00").with(SecurityMockMvcRequestPostProcessors.csrf()))
+                .andExpect(MockMvcResultMatchers.redirectedUrl("/demandes/" + renovationId));
+
+        Mockito.verify(renovationRequestService).updateRenovationRequest(renovationId, Status.EN_QUALIFICATION, "Description modifier", new BigDecimal("287.00"), "nicolas.bernard@ecoreno.test");
     }
 }

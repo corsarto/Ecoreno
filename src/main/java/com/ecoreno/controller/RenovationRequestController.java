@@ -2,6 +2,7 @@ package com.ecoreno.controller;
 
 import com.ecoreno.service.ClientService;
 
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
@@ -65,5 +66,15 @@ public class RenovationRequestController {
         model.addAttribute("renovationRequestById", renovationRequestById);
         model.addAttribute("statusList", statusList);
         return "renovationRequestById";
+    }
+
+    @PostMapping("/demandes/{id}")
+    public String updateRenovationRequest(@PathVariable UUID id, @RequestParam(required = false) Status status,
+            @RequestParam String description,
+            @RequestParam(required = false) BigDecimal estimatedAmount,
+            Authentication authentication) {
+        renovationRequestService.updateRenovationRequest(id, status, description, estimatedAmount,
+                authentication.getName());
+        return "redirect:/demandes/" + id;
     }
 }
