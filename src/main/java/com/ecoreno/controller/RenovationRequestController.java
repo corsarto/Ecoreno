@@ -2,6 +2,8 @@ package com.ecoreno.controller;
 
 import com.ecoreno.service.ClientService;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.security.core.Authentication;
@@ -11,13 +13,14 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.ecoreno.model.renovationrequest.RenovationRequest;
 import com.ecoreno.model.renovationrequest.RenovationType;
 import com.ecoreno.model.renovationrequest.Status;
 import com.ecoreno.service.RenovationRequestService;
 
 import org.springframework.ui.Model;
 
-@Controller 
+@Controller
 public class RenovationRequestController {
 
     private final ClientService clientService;
@@ -26,11 +29,13 @@ public class RenovationRequestController {
     public RenovationRequestController(RenovationRequestService renovationRequestService, ClientService clientService) {
         this.renovationRequestService = renovationRequestService;
         this.clientService = clientService;
-    } 
+    }
 
     @GetMapping("/")
-    public String listOfAllRenovationRequest(@RequestParam(required = false) Status status, @RequestParam(required = false) RenovationType renovationType, Model model) {
-        model.addAttribute("renovationRequests", renovationRequestService.filterListByStatusAndOrType(status, renovationType));
+    public String listOfAllRenovationRequest(@RequestParam(required = false) Status status,
+            @RequestParam(required = false) RenovationType renovationType, Model model) {
+        model.addAttribute("renovationRequests",
+                renovationRequestService.filterListByStatusAndOrType(status, renovationType));
         model.addAttribute("listAllStatus", Status.values());
         model.addAttribute("listAllType", RenovationType.values());
         model.addAttribute("selectedStatus", status);
@@ -46,14 +51,19 @@ public class RenovationRequestController {
     }
 
     @PostMapping("/demandes/nouvelle")
-    public String createRenovationRequest(@RequestParam UUID client, @RequestParam RenovationType renovationType, @RequestParam String description, Authentication authentication) {
+    public String createRenovationRequest(@RequestParam UUID client, @RequestParam RenovationType renovationType,
+            @RequestParam String description, Authentication authentication) {
         renovationRequestService.createRenovationRequest(description, renovationType, client, authentication.getName());
         return "redirect:/";
     }
 
-    @GetMapping ("/demandes/{id}")
+    @GetMapping("/demandes/{id}")
     public String showRenovationRequestWithId(@PathVariable UUID id, Model model) {
-        model.addAttribute("renovationRequestById", renovationRequestService.findRenovationRequestById(id));
+        RenovationRequest renovationRequestById = renovationRequestService.findRenovationRequestById(id);
+        List<Status> statusList = Arrays.stream(Status.values())
+                .filter(status -> renovationRequestById.getStatus().validTransitionStatus(status)).toList();
+        model.addAttribute("renovationRequestById", renovationRequestById);
+        model.addAttribute("statusList", statusList);
         return "renovationRequestById";
     }
 }
