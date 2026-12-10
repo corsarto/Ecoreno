@@ -1,5 +1,6 @@
 package com.ecoreno.service;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -7,9 +8,12 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
+import com.ecoreno.exception.RenovationRequestForbiddenException;
 import com.ecoreno.exception.RenovationRequestNotFoundException;
+import com.ecoreno.exception.RenovationRequestStatusTransitionBadRequestException;
 import com.ecoreno.model.client.Client;
 import com.ecoreno.model.employee.Employee;
+import com.ecoreno.model.employee.Role;
 import com.ecoreno.model.renovationrequest.RenovationRequest;
 import com.ecoreno.model.renovationrequest.RenovationType;
 import com.ecoreno.model.renovationrequest.Status;
@@ -24,7 +28,8 @@ public class RenovationRequestService {
     private final ClientRepository clientRepository;
     private final EmployeeRepository employeeRepository;
 
-    public RenovationRequestService(RenovationRequestRepository renovationRequestRepository, ClientRepository clientRepository, EmployeeRepository employeeRepository) {
+    public RenovationRequestService(RenovationRequestRepository renovationRequestRepository,
+            ClientRepository clientRepository, EmployeeRepository employeeRepository) {
         this.renovationRequestRepository = renovationRequestRepository;
         this.clientRepository = clientRepository;
         this.employeeRepository = employeeRepository;
@@ -50,15 +55,47 @@ public class RenovationRequestService {
         return prefix + String.format("%03d", nextNumber);
     }
 
-    public RenovationRequest createRenovationRequest(String description, RenovationType renovationType, UUID clientId, String employeeEmail) {
-        Client client  = clientRepository.findById(clientId).orElseThrow(() -> new IllegalArgumentException("Client introuvable"));
-        Employee employee = employeeRepository.findByEmail(employeeEmail).orElseThrow(() -> new IllegalStateException("Employé introuvable"));
-        RenovationRequest newRenovationRequest = new RenovationRequest(generateReference(), description, renovationType, client, employee);
+    public RenovationRequest createRenovationRequest(String description, RenovationType renovationType, UUID clientId,
+            String employeeEmail) {
+        Client client = clientRepository.findById(clientId)
+                .orElseThrow(() -> new IllegalArgumentException("Client introuvable"));
+        Employee employee = employeeRepository.findByEmail(employeeEmail)
+                .orElseThrow(() -> new IllegalStateException("Employé introuvable"));
+        RenovationRequest newRenovationRequest = new RenovationRequest(generateReference(), description, renovationType,
+                client, employee);
         return renovationRequestRepository.save(newRenovationRequest);
     }
 
     public RenovationRequest findRenovationRequestById(UUID id) {
-        RenovationRequest renovationRequest = renovationRequestRepository.findById(id).orElseThrow(() -> new RenovationRequestNotFoundException("Demande de rénovation introuvable"));
+        RenovationRequest renovationRequest = renovationRequestRepository.findById(id)
+                .orElseThrow(() -> new RenovationRequestNotFoundException("Demande de rénovation introuvable"));
         return renovationRequest;
+    }
+
+    public RenovationRequest updateRenovationRequest(UUID id, Status status, String description,
+            BigDecimal estimatedAmount, String employeeEmail) {
+        RenovationRequest renovationRequest = findRenovationRequestById(id);
+        Employee employee = employeeRepository.findByEmail(employeeEmail)
+                .orElseThrow(() -> new IllegalStateException("Employé introuvable"));
+        if (!adminOrResponsibleEmployee(employee, renovationRequest)) {
+            throw new RenovationRequestForbiddenException("Modification interdite");
+        }
+        if (status != null && !renovationRequest.getStatus().validTransitionStatus(status)) {
+            throw new RenovationRequestStatusTransitionBadRequestException("Modification du statut impossible");
+        }
+        if (status != null) {
+            renovationRequest.setStatus(status);
+        }
+        if (description != null) {
+            renovationRequest.setDescription(description);
+        }
+        if (estimatedAmount != null) {
+            renovationRequest.setEstimatedAmount(estimatedAmount);
+        }
+        return renovationRequestRepository.save(renovationRequest);
+    }
+
+    private boolean adminOrResponsibleEmployee(Employee employee, RenovationRequest renovationRequest) {
+        return renovationRequest.getEmployee().getEmail().equals(employee.getEmail()) || employee.getRole() == Role.ADMIN;
     }
 }
