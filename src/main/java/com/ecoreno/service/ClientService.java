@@ -19,4 +19,9 @@ public class ClientService {
     public List<Client> findAllClients() {
         return repository.findAll();
     }
+
+    public Client createClient(String clientName, String clientEmail, String phoneNumber, String housingAddress) {
+      Client newClient = new Client(clientName, clientEmail, phoneNumber, housingAddress);
+      return repository.save(newClient);  
+    }
 }

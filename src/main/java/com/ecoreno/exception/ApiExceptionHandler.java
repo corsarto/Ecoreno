@@ -1,6 +1,10 @@
 package com.ecoreno.exception;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -43,6 +47,15 @@ public class ApiExceptionHandler {
             RenovationRequestStatusTransitionBadRequestException renovationRequestStatusTransitionBadRequestException) {
         ErrorResponse errorResponse = new ErrorResponse(HttpStatus.BAD_REQUEST.value(),
                 renovationRequestStatusTransitionBadRequestException.getMessage());
+        return errorResponse;
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleMethodArgumentNotValidException(MethodArgumentNotValidException methodArgumentNotValidException) {
+        List<FieldError> fieldErrors = methodArgumentNotValidException.getBindingResult().getFieldErrors();
+        List<String> messages = fieldErrors.stream().map(fieldError -> fieldError.getField() + " : " + fieldError.getDefaultMessage()).toList();
+        ErrorResponse errorResponse = new ErrorResponse(HttpStatus.BAD_REQUEST.value(), String.join(", ", messages));
         return errorResponse;
     }
 }
