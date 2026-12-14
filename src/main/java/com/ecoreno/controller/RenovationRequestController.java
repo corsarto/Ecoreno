@@ -1,6 +1,7 @@
 package com.ecoreno.controller;
 
 import com.ecoreno.service.ClientService;
+import com.ecoreno.service.EmployeeService;
 
 import java.math.BigDecimal;
 import java.util.Arrays;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.ecoreno.model.employee.Employee;
 import com.ecoreno.model.renovationrequest.RenovationRequest;
 import com.ecoreno.model.renovationrequest.RenovationType;
 import com.ecoreno.model.renovationrequest.Status;
@@ -26,10 +28,12 @@ public class RenovationRequestController {
 
     private final ClientService clientService;
     private final RenovationRequestService renovationRequestService;
+    private final EmployeeService employeeService;
 
-    public RenovationRequestController(RenovationRequestService renovationRequestService, ClientService clientService) {
+    public RenovationRequestController(RenovationRequestService renovationRequestService, ClientService clientService, EmployeeService employeeService) {
         this.renovationRequestService = renovationRequestService;
         this.clientService = clientService;
+        this.employeeService = employeeService;
     }
 
     @GetMapping("/")
@@ -63,8 +67,10 @@ public class RenovationRequestController {
         RenovationRequest renovationRequestById = renovationRequestService.findRenovationRequestById(id);
         List<Status> statusList = Arrays.stream(Status.values())
                 .filter(status -> renovationRequestById.getStatus().validTransitionStatus(status)).toList();
+        List<Employee> employees = employeeService.findAllEmployees();
         model.addAttribute("renovationRequestById", renovationRequestById);
         model.addAttribute("statusList", statusList);
+        model.addAttribute("employees", employees);
         return "renovationRequestById";
     }
 

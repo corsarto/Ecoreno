@@ -25,6 +25,7 @@ import com.ecoreno.model.renovationrequest.RenovationRequest;
 import com.ecoreno.model.renovationrequest.RenovationType;
 import com.ecoreno.model.renovationrequest.Status;
 import com.ecoreno.service.ClientService;
+import com.ecoreno.service.EmployeeService;
 import com.ecoreno.service.RenovationRequestService;
 
 @WebMvcTest(RenovationRequestController.class)
@@ -37,6 +38,8 @@ public class RenovationRequestControllerTest {
     private RenovationRequestService renovationRequestService;
     @MockitoBean 
     private ClientService clientService;
+    @MockitoBean
+    private EmployeeService employeeService;
 
     private Client clientOne = new Client("Lucas Petit", "lucas.petit@example.com", "0656789012", "14 rue des Mimosas, 66000 Perpignan");
     private  Client clientTwo = new Client("Emma Laurent", "emma.laurent@example.com", "0678901234", "32 avenue Jean Jaurès, 34000 Montpellier");

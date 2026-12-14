@@ -103,7 +103,7 @@ public class RenovationRequestService {
     }
 
     private void changeEmployee(String newResponsibleEmail, RenovationRequest renovationRequest, Employee employee) {
-        if (newResponsibleEmail == null) {
+        if (newResponsibleEmail == null || newResponsibleEmail.isBlank()) {
             return;
         }
         if (employee.getRole().equals(Role.EMPLOYE)) {
