@@ -256,3 +256,4 @@ public class RenovationRequestServiceTest {
         .isInstanceOf(EmployeeUnknownBadRequestException.class);
     }
 }
+

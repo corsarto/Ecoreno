@@ -19,6 +19,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
 import com.ecoreno.configuration.SecurityConfig;
+import com.ecoreno.exception.EmployeeUnknownBadRequestException;
 import com.ecoreno.exception.RenovationRequestForbiddenException;
 import com.ecoreno.exception.RenovationRequestNotFoundException;
 import com.ecoreno.exception.RenovationRequestStatusTransitionBadRequestException;
@@ -213,7 +214,8 @@ public class ApiRenovationRequestControllerTest {
                 UUID renovationRequestId = UUID.randomUUID();
                 when(renovationRequestService.updateRenovationRequest(renovationRequestId, Status.PLANIFIEE,
                                 "Description modifier test", new BigDecimal("240.00"), "user", null))
-                                .thenThrow(new RenovationRequestStatusTransitionBadRequestException("Modification du statut impossible"));
+                                .thenThrow(new RenovationRequestStatusTransitionBadRequestException(
+                                                "Modification du statut impossible"));
 
                 mockMvc.perform(MockMvcRequestBuilders.put("/api/demandes/{id}", renovationRequestId)
                                 .with(SecurityMockMvcRequestPostProcessors.jwt())
@@ -228,6 +230,28 @@ public class ApiRenovationRequestControllerTest {
                                                                 """))
                                 .andExpect(MockMvcResultMatchers.status().isBadRequest())
                                 .andExpect(MockMvcResultMatchers.jsonPath("code").value(400))
-                                .andExpect(MockMvcResultMatchers.jsonPath("message").value("Modification du statut impossible"));
+                                .andExpect(MockMvcResultMatchers.jsonPath("message")
+                                                .value("Modification du statut impossible"));
+        }
+
+        @Test
+        void shouldReturnBadRequestWhenEmployeeUnknown() throws Exception {
+                UUID renovationRequestId = UUID.randomUUID();
+                when(renovationRequestService.updateRenovationRequest(renovationRequestId, null, null, null, "user",
+                                "unknown@ecoreno.test"))
+                                .thenThrow(new EmployeeUnknownBadRequestException("L'employé n'est pas connu"));
+
+                mockMvc.perform(MockMvcRequestBuilders.put("/api/demandes/{id}", renovationRequestId)
+                                .with(SecurityMockMvcRequestPostProcessors.jwt())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                                        {
+                                                                "newResponsibleEmail": "unknown@ecoreno.test"
+                                                        }
+                                                """))
+                                .andExpect(MockMvcResultMatchers.status().isBadRequest())
+                                .andExpect(MockMvcResultMatchers.jsonPath("code").value(400))
+                                .andExpect(MockMvcResultMatchers.jsonPath("message")
+                                                .value("L'employé n'est pas connu"));
         }
 }

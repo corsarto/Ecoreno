@@ -52,10 +52,21 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ErrorResponse handleMethodArgumentNotValidException(MethodArgumentNotValidException methodArgumentNotValidException) {
+    public ErrorResponse handleMethodArgumentNotValidException(
+            MethodArgumentNotValidException methodArgumentNotValidException) {
         List<FieldError> fieldErrors = methodArgumentNotValidException.getBindingResult().getFieldErrors();
-        List<String> messages = fieldErrors.stream().map(fieldError -> fieldError.getField() + " : " + fieldError.getDefaultMessage()).toList();
+        List<String> messages = fieldErrors.stream()
+                .map(fieldError -> fieldError.getField() + " : " + fieldError.getDefaultMessage()).toList();
         ErrorResponse errorResponse = new ErrorResponse(HttpStatus.BAD_REQUEST.value(), String.join(", ", messages));
+        return errorResponse;
+    }
+
+    @ExceptionHandler(EmployeeUnknownBadRequestException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleEmployeeUnknownBadRequestException(
+            EmployeeUnknownBadRequestException employeeUnknownBadRequestException) {
+        ErrorResponse errorResponse = new ErrorResponse(HttpStatus.BAD_REQUEST.value(),
+                employeeUnknownBadRequestException.getMessage());
         return errorResponse;
     }
 }
