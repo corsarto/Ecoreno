@@ -54,7 +54,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChainWeb(HttpSecurity httpSecurity) throws Exception {
         return httpSecurity
                         .authorizeHttpRequests(auth -> 
-                            auth.requestMatchers("/login").permitAll()
+                            auth.requestMatchers("/login", "/error").permitAll()
                                 .anyRequest().authenticated())
                         .formLogin(form ->
                             form.loginPage("/login")
