@@ -11,19 +11,19 @@
 <body>
     <main class="login-main">
         <h1>Connexion</h1>
-        <div th:if="${param.error}" role="alert">
-            Email ou mot de passe incorrect.
-        </div>
         <form method="post" th:action="@{/login}" class="login-form">
-            <div class="login-email">
+            <div class="field">
                 <label for="email">Email :</label>
                 <input type="email" name="email" id="email" required autocomplete="username" />
             </div>
-            <div class="login-password">
+            <div class="field">
                 <label for="password">Mot de passe :</label>
                 <input type="password" name="password" id="password" required autocomplete="current-password" />
             </div>
-            <button type="submit" class="login-btn">Se connecter</button>
+            <div th:if="${param.error}" role="alert" class="msg-error">
+                Email ou mot de passe incorrect.
+            </div>
+            <button type="submit" class="btn">Se connecter</button>
         </form>
     </main>
 </body>

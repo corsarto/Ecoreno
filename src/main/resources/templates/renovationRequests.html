@@ -11,10 +11,10 @@
 <body>
     <main class="renovation-request-main">
         <h1>Demandes de rénovations</h1>
-        <div class="filter-form">
+        <div class="form-container">
             <h2>Filtrer le tableau :</h2>
-            <form method="get" th:action="@{/}" class="renovation-request-form">
-                <div class="filter-form-status">
+            <form method="get" th:action="@{/}" class="filter-form">
+                <div class="field field-inline">
                     <label for="status">Statut :</label>
                     <select id="status" name="status">
                         <option value="">Tous</option>
@@ -22,7 +22,7 @@
                             th:text="${allStatus.label}" th:selected="${allStatus == selectedStatus}"></option>
                     </select>
                 </div>
-                <div class="filter-form-type">
+                <div class="field field-inline">
                     <label for="type">Type :</label>
                     <select id="type" name="renovationType">
                         <option value="">Tous</option>
@@ -30,7 +30,7 @@
                             th:selected="${allType == selectedType}"></option>
                     </select>
                 </div>
-                <button type="submit" class="filter-btn">Filtrer</button>
+                <button type="submit" class="btn">Filtrer</button>
             </form>
         </div>
         <table>

@@ -4,7 +4,7 @@
     --panel: #ffffff;
     --text: #163126;
     --muted: #5f7a6d;
-    --border: #2f7d5b;
+    --accent: #2f7d5b;
     --accent-dark: #215c43;
     --error: #a11b00;
 }
@@ -20,18 +20,25 @@ body {
     color: var(--text);
 }
 
-input, select, button {
+input,
+select,
+button {
     font: inherit;
 }
 
-input, select {
-    border: 1px solid var(--border);
+input,
+select {
+    border: 1px solid var(--accent);
     border-radius: 10px;
     padding: 5px 10px;
 }
 
 select {
     cursor: pointer;
+}
+
+.msg-error {
+    color: var(--error);
 }
 
 .login-main {
@@ -52,19 +59,22 @@ select {
     gap: 15px;
 }
 
-.login-email,
-.login-password {
+.field {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 10px;
 }
 
-.login-btn,
-.filter-btn {
+.field-inline {
+    flex-direction: row;
+}
+
+.btn {
     color: var(--bg);
-    background-color: var(--border);
-    border: 1px solid var(--border);
+    background-color: var(--accent);
+    border: 1px solid var(--accent);
     border-radius: 20px;
     padding: 5px 10px;
     cursor: pointer;
@@ -78,7 +88,7 @@ select {
     margin: 10px;
 }
 
-.filter-form {
+.form-container {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -86,22 +96,14 @@ select {
     margin: 15px;
 }
 
-.filter-form h2 {
+.form-container h2 {
     margin: 0;
 }
 
-.renovation-request-form {
+.filter-form {
     display: flex;
     align-items: center;
     gap: 10px;
-}
-
-.filter-form-status,
-.filter-form-type {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    justify-content: center;
 }
 
 table {
@@ -111,7 +113,7 @@ table {
 
 th,
 td {
-    border: 1px solid var(--border);
+    border: 1px solid var(--accent);
     padding: 10px;
 }
 
