@@ -72,9 +72,10 @@ public class RenovationRequestController {
     public String updateRenovationRequest(@PathVariable UUID id, @RequestParam(required = false) Status status,
             @RequestParam String description,
             @RequestParam(required = false) BigDecimal estimatedAmount,
-            Authentication authentication) {
+            Authentication authentication,
+            @RequestParam(required = false) String newResponsibleEmail) {
         renovationRequestService.updateRenovationRequest(id, status, description, estimatedAmount,
-                authentication.getName());
+                authentication.getName(), newResponsibleEmail);
         return "redirect:/demandes/" + id;
     }
 }

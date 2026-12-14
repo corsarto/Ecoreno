@@ -167,7 +167,7 @@ public class ApiRenovationRequestControllerTest {
         void shouldReturnOkWhenRenovationRequestUpdated() throws Exception {
                 UUID renovationRequestId = UUID.randomUUID();
                 when(renovationRequestService.updateRenovationRequest(renovationRequestId, Status.EN_QUALIFICATION,
-                                "Description modifier test", new BigDecimal("240.00"), "user"))
+                                "Description modifier test", new BigDecimal("240.00"), "user", null))
                                 .thenReturn(renovationRequestTwo);
 
                 mockMvc.perform(MockMvcRequestBuilders
@@ -189,7 +189,7 @@ public class ApiRenovationRequestControllerTest {
         void shouldReturnForbiddenWhenEmployeeIsNotResponsible() throws Exception {
                 UUID renovationRequestId = UUID.randomUUID();
                 when(renovationRequestService.updateRenovationRequest(renovationRequestId, Status.EN_QUALIFICATION,
-                                "Description modifier test", new BigDecimal("240.00"), "user"))
+                                "Description modifier test", new BigDecimal("240.00"), "user", null))
                                 .thenThrow(new RenovationRequestForbiddenException("Modification impossible"));
 
                 mockMvc.perform(MockMvcRequestBuilders.put("/api/demandes/{id}", renovationRequestId)
@@ -212,7 +212,7 @@ public class ApiRenovationRequestControllerTest {
         void shouldReturnBadRequestWhenTransitionIsNotAllowed() throws Exception {
                 UUID renovationRequestId = UUID.randomUUID();
                 when(renovationRequestService.updateRenovationRequest(renovationRequestId, Status.PLANIFIEE,
-                                "Description modifier test", new BigDecimal("240.00"), "user"))
+                                "Description modifier test", new BigDecimal("240.00"), "user", null))
                                 .thenThrow(new RenovationRequestStatusTransitionBadRequestException("Modification du statut impossible"));
 
                 mockMvc.perform(MockMvcRequestBuilders.put("/api/demandes/{id}", renovationRequestId)

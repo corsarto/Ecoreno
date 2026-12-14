@@ -18,6 +18,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.ecoreno.exception.EmployeeUnknownBadRequestException;
 import com.ecoreno.exception.RenovationRequestForbiddenException;
 import com.ecoreno.exception.RenovationRequestNotFoundException;
 import com.ecoreno.exception.RenovationRequestStatusTransitionBadRequestException;
@@ -173,7 +174,7 @@ public class RenovationRequestServiceTest {
 
         RenovationRequest result = renovationRequestService.updateRenovationRequest(renovationRequestId,
                 Status.EN_QUALIFICATION, "Modification test de la description", new BigDecimal("1500.00"),
-                "nicolas.bernard@ecoreno.test");
+                "nicolas.bernard@ecoreno.test", null);
 
         assertThat(result.getStatus()).isEqualTo(Status.EN_QUALIFICATION);
         assertThat(result.getDescription()).isEqualTo("Modification test de la description");
@@ -188,7 +189,7 @@ public class RenovationRequestServiceTest {
 
         assertThatThrownBy(() -> renovationRequestService.updateRenovationRequest(renovationRequestId,
                 Status.EN_QUALIFICATION, "Modification test de la description", new BigDecimal("1500.00"),
-                "nicolas.bernard@ecoreno.test")).isInstanceOf(RenovationRequestForbiddenException.class);
+                "nicolas.bernard@ecoreno.test", null)).isInstanceOf(RenovationRequestForbiddenException.class);
     }
 
     @Test
@@ -201,7 +202,7 @@ public class RenovationRequestServiceTest {
 
         RenovationRequest result = renovationRequestService.updateRenovationRequest(renovationRequestId,
                 Status.EN_QUALIFICATION, "Modification test de la description", new BigDecimal("1500.00"),
-                "julie.moreau@ecoreno.test");
+                "julie.moreau@ecoreno.test", null);
 
         assertThat(result.getStatus()).isEqualTo(Status.EN_QUALIFICATION);
         assertThat(result.getDescription()).isEqualTo("Modification test de la description");
@@ -215,7 +216,43 @@ public class RenovationRequestServiceTest {
         when(employeeRepository.findByEmail(employeeOne.getEmail())).thenReturn(Optional.of(employeeOne));
 
         assertThatThrownBy(() -> renovationRequestService.updateRenovationRequest(renovationRequestId, Status.PLANIFIEE,
-                "Modification test de la description", new BigDecimal("1500.00"), "nicolas.bernard@ecoreno.test"))
+                "Modification test de la description", new BigDecimal("1500.00"), "nicolas.bernard@ecoreno.test", null))
                 .isInstanceOf(RenovationRequestStatusTransitionBadRequestException.class);
+    }
+
+    @Test
+    void returnsOkWhenEmployeeIsChangeOnRenovationRequest() {
+        UUID renovationRequestId = UUID.randomUUID();
+        when(renovationRequestRepository.findById(renovationRequestId)).thenReturn(Optional.of(renovationRequestTwo));
+        when(employeeRepository.findByEmail(employeeTwo.getEmail())).thenReturn(Optional.of(employeeTwo));
+        when(renovationRequestRepository.save(any(RenovationRequest.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        RenovationRequest result = renovationRequestService.updateRenovationRequest(renovationRequestId,
+            null,null, null,
+                "julie.moreau@ecoreno.test", "julie.moreau@ecoreno.test");
+
+        assertThat(result.getEmployee().getEmail()).isEqualTo("julie.moreau@ecoreno.test");
+    }
+
+    @Test
+    void throwsRenovationRequestForbiddenExceptionWhenEmployeeIsNotAdmin() {
+        UUID renovationRequestId = UUID.randomUUID();
+        when(renovationRequestRepository.findById(renovationRequestId)).thenReturn(Optional.of(renovationRequestTwo));
+        when(employeeRepository.findByEmail(employeeOne.getEmail())).thenReturn(Optional.of(employeeOne));
+
+        assertThatThrownBy(() -> renovationRequestService.updateRenovationRequest(renovationRequestId, null, null, null, "nicolas.bernard@ecoreno.test", "julie.moreau@ecoreno.test"))
+        .isInstanceOf(RenovationRequestForbiddenException.class);
+    }
+
+    @Test
+    void throwsEmployeeUnknownBadRequestException() {
+        UUID renovationRequestId = UUID.randomUUID();
+        when(renovationRequestRepository.findById(renovationRequestId)).thenReturn(Optional.of(renovationRequestTwo));
+        when(employeeRepository.findByEmail(employeeTwo.getEmail())).thenReturn(Optional.of(employeeTwo));
+        when(employeeRepository.findByEmail("inconnu.test@ecoreno.test")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> renovationRequestService.updateRenovationRequest(renovationRequestId, null, null, null, "julie.moreau@ecoreno.test", "inconnu.test@ecoreno.test"))
+        .isInstanceOf(EmployeeUnknownBadRequestException.class);
     }
 }

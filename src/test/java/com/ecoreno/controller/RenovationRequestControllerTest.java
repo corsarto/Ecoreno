@@ -119,6 +119,6 @@ public class RenovationRequestControllerTest {
         mockMvc.perform(MockMvcRequestBuilders.post("/demandes/{id}", renovationId).param("status", "EN_QUALIFICATION").param("description", "Description modifier").param("estimatedAmount", "287.00").with(SecurityMockMvcRequestPostProcessors.csrf()))
                 .andExpect(MockMvcResultMatchers.redirectedUrl("/demandes/" + renovationId));
 
-        Mockito.verify(renovationRequestService).updateRenovationRequest(renovationId, Status.EN_QUALIFICATION, "Description modifier", new BigDecimal("287.00"), "nicolas.bernard@ecoreno.test");
+        Mockito.verify(renovationRequestService).updateRenovationRequest(renovationId, Status.EN_QUALIFICATION, "Description modifier", new BigDecimal("287.00"), "nicolas.bernard@ecoreno.test", null);
     }
 }

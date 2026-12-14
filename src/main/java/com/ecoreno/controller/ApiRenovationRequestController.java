@@ -57,7 +57,7 @@ public class ApiRenovationRequestController {
 
     @PutMapping("/{id}")
     public RenovationRequestResponse updateRenovationRequest(@PathVariable UUID id, @RequestBody UpdateRenovationRequest updateRenovationRequest, Authentication authentication) {
-        RenovationRequest updatedRenovation = renovationRequestService.updateRenovationRequest(id, updateRenovationRequest.status(), updateRenovationRequest.description(), updateRenovationRequest.estimatedAmount(), authentication.getName());
+        RenovationRequest updatedRenovation = renovationRequestService.updateRenovationRequest(id, updateRenovationRequest.status(), updateRenovationRequest.description(), updateRenovationRequest.estimatedAmount(), authentication.getName(), updateRenovationRequest.newResponsibleEmail());
         RenovationRequestResponse updatedRenovationResponse = RenovationRequestResponse.from(updatedRenovation);
         return updatedRenovationResponse;
     }

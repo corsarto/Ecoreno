@@ -8,6 +8,7 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
+import com.ecoreno.exception.EmployeeUnknownBadRequestException;
 import com.ecoreno.exception.RenovationRequestForbiddenException;
 import com.ecoreno.exception.RenovationRequestNotFoundException;
 import com.ecoreno.exception.RenovationRequestStatusTransitionBadRequestException;
@@ -73,7 +74,7 @@ public class RenovationRequestService {
     }
 
     public RenovationRequest updateRenovationRequest(UUID id, Status status, String description,
-            BigDecimal estimatedAmount, String employeeEmail) {
+            BigDecimal estimatedAmount, String employeeEmail, String newResponsibleEmail) {
         RenovationRequest renovationRequest = findRenovationRequestById(id);
         Employee employee = employeeRepository.findByEmail(employeeEmail)
                 .orElseThrow(() -> new IllegalStateException("Employé introuvable"));
@@ -83,6 +84,7 @@ public class RenovationRequestService {
         if (status != null && !renovationRequest.getStatus().validTransitionStatus(status)) {
             throw new RenovationRequestStatusTransitionBadRequestException("Modification du statut impossible");
         }
+        changeEmployee(newResponsibleEmail, renovationRequest, employee);
         if (status != null) {
             renovationRequest.setStatus(status);
         }
@@ -96,6 +98,19 @@ public class RenovationRequestService {
     }
 
     private boolean adminOrResponsibleEmployee(Employee employee, RenovationRequest renovationRequest) {
-        return renovationRequest.getEmployee().getEmail().equals(employee.getEmail()) || employee.getRole() == Role.ADMIN;
+        return renovationRequest.getEmployee().getEmail().equals(employee.getEmail())
+                || employee.getRole() == Role.ADMIN;
+    }
+
+    private void changeEmployee(String newResponsibleEmail, RenovationRequest renovationRequest, Employee employee) {
+        if (newResponsibleEmail == null) {
+            return;
+        }
+        if (employee.getRole().equals(Role.EMPLOYE)) {
+            throw new RenovationRequestForbiddenException("Seul un administrateur peut réassigner une demande");
+        }
+        Employee newEmployee = employeeRepository.findByEmail(newResponsibleEmail)
+                .orElseThrow(() -> new EmployeeUnknownBadRequestException("L'employé n'est pas reconnu."));
+        renovationRequest.setEmployee(newEmployee);
     }
 }
