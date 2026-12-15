@@ -34,8 +34,8 @@
             <dd th:text="${renovationRequestById.employee.name}"></dd>
         </dl>
         <a th:href="@{/}" class="btn">Retour à la liste</a>
-        <h2>Modifier la demande</h2>
-        <form method="post" th:action="@{/demandes/{id}(id=${renovationRequestById.id})}" class="update-form">
+        <h2 th:if="${canUpdate}">Modifier la demande</h2>
+        <form method="post" th:action="@{/demandes/{id}(id=${renovationRequestById.id})}" class="update-form" th:if="${canUpdate}">
             <label for="status">Statut :</label>
             <select id="status" name="status">
                 <option value="" th:text="${renovationRequestById.status.label}"></option>
@@ -46,8 +46,8 @@
             <label for="estimatedAmount">Montant estimé :</label>
             <input type="number" step="0.01" th:value="${renovationRequestById.estimatedAmount}" id="estimatedAmount"
                 name="estimatedAmount" />
-            <label for="newResponsibleEmail">Changer d'employé responsable :</label>
-            <select id="newResponsibleEmail" name="newResponsibleEmail">
+            <label for="newResponsibleEmail" th:if="${canReassign}">Changer d'employé responsable :</label>
+            <select id="newResponsibleEmail" name="newResponsibleEmail" th:if="${canReassign}">
                 <option value="">Inchangé</option>
                 <option th:each="employees: ${employees}" th:value="${employees.email}" th:text="${employees.name}"></option>
             </select>

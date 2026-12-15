@@ -97,7 +97,7 @@ public class RenovationRequestService {
         return renovationRequestRepository.save(renovationRequest);
     }
 
-    private boolean adminOrResponsibleEmployee(Employee employee, RenovationRequest renovationRequest) {
+    public boolean adminOrResponsibleEmployee(Employee employee, RenovationRequest renovationRequest) {
         return renovationRequest.getEmployee().getEmail().equals(employee.getEmail())
                 || employee.getRole() == Role.ADMIN;
     }

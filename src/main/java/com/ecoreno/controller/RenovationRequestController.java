@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.ecoreno.model.employee.Employee;
+import com.ecoreno.model.employee.Role;
 import com.ecoreno.model.renovationrequest.RenovationRequest;
 import com.ecoreno.model.renovationrequest.RenovationType;
 import com.ecoreno.model.renovationrequest.Status;
@@ -63,14 +64,20 @@ public class RenovationRequestController {
     }
 
     @GetMapping("/demandes/{id}")
-    public String showRenovationRequestWithId(@PathVariable UUID id, Model model) {
+    public String showRenovationRequestWithId(@PathVariable UUID id, Model model, Authentication authentication) {
         RenovationRequest renovationRequestById = renovationRequestService.findRenovationRequestById(id);
         List<Status> statusList = Arrays.stream(Status.values())
                 .filter(status -> renovationRequestById.getStatus().validTransitionStatus(status)).toList();
         List<Employee> employees = employeeService.findAllEmployees();
+        String employeeEmail = authentication.getName();
+        Employee connectedEmployee = employeeService.getEmployee(employeeEmail);
+        boolean canUpdate = renovationRequestService.adminOrResponsibleEmployee(connectedEmployee, renovationRequestById);
+        boolean canReassign = connectedEmployee.getRole() == Role.ADMIN;
         model.addAttribute("renovationRequestById", renovationRequestById);
         model.addAttribute("statusList", statusList);
         model.addAttribute("employees", employees);
+        model.addAttribute("canUpdate", canUpdate);
+        model.addAttribute("canReassign", canReassign);
         return "renovationRequestById";
     }
 

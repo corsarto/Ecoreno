@@ -94,10 +94,11 @@ public class RenovationRequestControllerTest {
     }
 
     @Test 
-    @WithMockUser
+    @WithMockUser(username = "nicolas.bernard@ecoreno.test")
     void showRenovationRequestWithId() throws Exception{
         UUID renovationRequestId = UUID.randomUUID();
         when(renovationRequestService.findRenovationRequestById(renovationRequestId)).thenReturn(renovationRequestOne);
+        when(employeeService.getEmployee("nicolas.bernard@ecoreno.test")).thenReturn(employeeOne);
 
         mockMvc.perform(MockMvcRequestBuilders.get("/demandes/{id}", renovationRequestId))
                 .andExpect(MockMvcResultMatchers.status().isOk())

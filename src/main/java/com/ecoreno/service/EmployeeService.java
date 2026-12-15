@@ -19,4 +19,8 @@ public class EmployeeService {
     public List<Employee> findAllEmployees() {
         return employeeRepository.findAll();
     }
+
+    public Employee getEmployee(String employeeEmail) {
+       return employeeRepository.findByEmail(employeeEmail).orElseThrow(() -> new IllegalStateException("Employé introuvable"));
+    }
 }
