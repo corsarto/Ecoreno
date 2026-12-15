@@ -14,13 +14,13 @@
         <form method="post" th:action="@{/login}" class="login-form">
             <div class="field">
                 <label for="email">Email :</label>
-                <input type="email" name="email" id="email" required autocomplete="username" />
+                <input type="email" name="email" id="email" required autocomplete="username" aria-describedby="msg-error" />
             </div>
             <div class="field">
                 <label for="password">Mot de passe :</label>
-                <input type="password" name="password" id="password" required autocomplete="current-password" />
+                <input type="password" name="password" id="password" required autocomplete="current-password" aria-describedby="msg-error" />
             </div>
-            <div th:if="${param.error}" role="alert" class="msg-error">
+            <div th:if="${param.error}" role="alert" class="msg-error" id="msg-error">
                 Email ou mot de passe incorrect.
             </div>
             <button type="submit" class="btn">Se connecter</button>
