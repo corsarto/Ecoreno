@@ -1,9 +1,7 @@
 :root {
     color-scheme: light;
     --bg: #f4f8f5;
-    --panel: #ffffff;
     --text: #163126;
-    --muted: #5f7a6d;
     --accent: #2f7d5b;
     --accent-dark: #215c43;
     --error: #a11b00;
@@ -22,14 +20,16 @@ body {
 
 input,
 select,
-button {
+button,
+textarea {
     font: inherit;
 }
 
 input:focus-visible,
 select:focus-visible,
 button:focus-visible,
-a:focus-visible {
+a:focus-visible,
+textarea:focus-visible {
     outline-width: 2px;
     outline-style: solid;
     outline-color: black;
@@ -56,6 +56,28 @@ textarea {
     background-color: var(--bg);
     font-size: 16px;
     resize: none;
+}
+
+input[type="number"] {
+    appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+}
+
+h1 {
+    font-size: 36px;
+}
+
+h2 {
+    font-size: 26px;
+}
+
+label {
+    font-size: 18px;
 }
 
 .msg-error {
@@ -106,7 +128,8 @@ textarea {
     background-color: var(--accent-dark);
 }
 
-.renovation-request-main, .new-main {
+.renovation-request-main,
+.new-main {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -129,6 +152,7 @@ textarea {
 .filter-form {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 10px;
 }
 
@@ -157,7 +181,7 @@ td a:hover {
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap:15px;
+    gap: 15px;
     margin-top: 20px;
 }
 
@@ -167,3 +191,104 @@ td a:hover {
     align-items: center;
 }
 
+.by-id-main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+dl {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    width: 500px;
+}
+
+dt {
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+dd {
+    margin-bottom: 5px;
+    overflow-wrap: break-word;
+}
+
+.update-form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.update-form button {
+    margin-bottom: 20px;
+}
+
+@media screen and (max-width: 775px) {
+    h1 {
+        font-size: 28px;
+        text-align: center;
+    }
+
+    h2 {
+        font-size: 22px;
+    }
+
+    label {
+        font-size: 16px;
+    }
+
+    .form-container {
+        flex-direction: column;
+    }
+
+    .filter-form {
+        flex-direction: column;
+    }
+
+    input,
+    select,
+    .btn {
+        padding: 3px 8px;
+    }
+
+    table {
+        width: 90%;
+        margin: 10px;
+    }
+
+    thead {
+        display: none;
+    }
+
+    tr {
+        display: block;
+        margin-bottom: 20px;
+    }
+
+    td {
+        display: block;
+        text-align: right;
+    }
+
+    td:before {
+        content: attr(data-label);
+        float: left;
+        font-weight: bold;
+    }
+
+    textarea {
+        width: 300px;
+    }
+
+    .new-btns {
+        gap: 10px;
+    }
+
+    dl {
+        max-width: 300px;
+    }
+}

@@ -45,13 +45,13 @@
             </thead>
             <tbody>
                 <tr th:each="requests : ${renovationRequests}">
-                    <td>
+                    <td data-label="Référence">
                         <a th:href="@{/demandes/{id}(id=${requests.id})}" th:text="${requests.reference}"></a>
                     </td>
-                    <td th:text="${requests.client.name}"></td>
-                    <td th:text="${requests.renovationType.label}"></td>
-                    <td th:text="${requests.status.label}"></td>
-                    <td th:text="${requests.employee.name}"></td>
+                    <td th:text="${requests.client.name}" data-label="Client"></td>
+                    <td th:text="${requests.renovationType.label}" data-label="Type"></td>
+                    <td th:text="${requests.status.label}" data-label="Statut"></td>
+                    <td th:text="${requests.employee.name}" data-label="Responsable"></td>
                 </tr>
             </tbody>
         </table>
