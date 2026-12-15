@@ -15,7 +15,7 @@ Ce projet est un MVP développé avec Spring Boot et PostgreSQL.
 ## Prérequis
 
 - Java 25
-- Docker(démarré)
+- Docker (démarré)
 
 ## Installation
 
@@ -34,10 +34,30 @@ cd Ecoreno
 - L'application est disponible sur http://localhost:8080.
 
 - Compte de démo Admin : `matt@ecoreno.test` / `myPassword`
-- Compte de démo Employe : `john@ecoreno.test` / `myPassword`
+- Compte de démo Employé : `john@ecoreno.test` / `myPassword`
 
 ## Tests
 
 ```bash
 ./mvnw test
 ```
+
+## Choix techniques
+
+- PostgreSQL avec Docker : Je développe sur la même base que pour une potentielle production et Docker permet que la base démarre pareil pour tout le monde.
+
+- Flyway : Les tables et les données de démonstration sont créées automatiquement au démarrage, donc tout le monde a la même base.
+
+- Thymeleaf : Le projet impose des vues Spring sans framework JavaScript.
+
+- API REST : Un controller pour les vues, le rest controller pour les endpoints API, et un seul service pour les deux, pour ne pas répéter les règles.
+
+- Session et JWT : Sur le site, on reste connecté à la session grâce au cookie, que le navigateur renvoie tout seul. Du côté de l'API, on génère un token de connexion pour s'identifier, et on le transmet à chaque requête.
+
+## Limites et pistes
+
+- Filtres : Dans le service `RenovationRequestService`, je gère les filtres avec des `if`. Si on ajoute un autre critère, il faudra encore plus de `if` pour un simple filtrage. On pourrait faire une seule requête avec des filtres optionnels.
+
+- Liste des demandes : L'application fait des requêtes en plus pour charger les clients et les responsables, ce qui ralentira la page quand il y aura beaucoup de demandes. On pourrait tout récupérer en une seule requête (`JOIN FETCH`).
+
+- Réferences :  Si deux demandes sont créées en même temps, elles reçoivent le même numéro et la deuxième échoue. On pourrait laisser la base de données gérer le compteur de références.
