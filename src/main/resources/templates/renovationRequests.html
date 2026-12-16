@@ -33,7 +33,8 @@
                 <button type="submit" class="btn">Filtrer</button>
             </form>
         </div>
-        <table>
+        <p th:if="${#lists.isEmpty(renovationRequests)}">Aucune demande trouvée</p>
+        <table th:unless="${#lists.isEmpty(renovationRequests)}">
             <thead>
                 <tr>
                     <th scope="col">Référence</th>
