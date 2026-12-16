@@ -1,3 +1,7 @@
 package com.ecoreno.dto;
 
-public record LoginRequest(String email, String password) { }
+import io.swagger.v3.oas.annotations.media.Schema;
+
+public record LoginRequest(
+        @Schema(description = "Email de l'employé", example = "john@ecoreno.test", requiredMode = Schema.RequiredMode.REQUIRED) String email,
+        @Schema(description = "Mot de passe de l'employé", example = "mot-de-passe", requiredMode = Schema.RequiredMode.REQUIRED) String password) { }
