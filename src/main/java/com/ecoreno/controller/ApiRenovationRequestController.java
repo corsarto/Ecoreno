@@ -62,7 +62,7 @@ public class ApiRenovationRequestController {
     @Operation(summary = "Créer une demande",
             description = "La référence est générée, le statut est RECUE et l'employé connecté devient le responsable de la demande.")
     @ApiResponse(responseCode = "201", description = "Demande créée", useReturnTypeSchema = true)
-    @ApiResponse(responseCode = "400", description = "Champ obligatoire absent ou client inconnu. Un JSON illisible ou un type de travaux inconnu renvoie aussi 400, mais sans ce format.",
+    @ApiResponse(responseCode = "400", description = "Champ obligatoire absent ou client inconnu",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class), examples = @ExampleObject("{\"code\": 400, \"message\": \"Client introuvable\"}")))
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -101,7 +101,7 @@ public class ApiRenovationRequestController {
             **Responsable :** seul un administrateur peut réassigner la demande, avec newResponsibleEmail.
             """)
     @ApiResponse(responseCode = "200", description = "Demande modifiée", useReturnTypeSchema = true)
-    @ApiResponse(responseCode = "400", description = "Changement de statut interdit, nouvel employé inconnu ou identifiant invalide. Un JSON illisible ou un statut inconnu renvoie aussi 400, mais sans ce format.",
+    @ApiResponse(responseCode = "400", description = "Changement de statut interdit, nouvel employé inconnu ou identifiant invalide",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class), examples = @ExampleObject("{\"code\": 400, \"message\": \"Modification du statut impossible\"}")))
     @ApiResponse(responseCode = "403", description = "L'employé connecté n'est ni responsable ni administrateur, ou tente de réassigner sans être administrateur",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class), examples = @ExampleObject("{\"code\": 403, \"message\": \"Modification interdite\"}")))

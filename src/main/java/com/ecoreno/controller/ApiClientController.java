@@ -49,7 +49,7 @@ public class ApiClientController {
     @Operation(summary = "Créer un client",
             description = "Le nom, l'email et l'adresse du logement sont obligatoires, le téléphone est facultatif.")
     @ApiResponse(responseCode = "201", description = "Client créé", useReturnTypeSchema = true)
-    @ApiResponse(responseCode = "400", description = "Champ obligatoire absent ou vide, ou email mal formé. Un JSON illisible renvoie aussi 400, mais sans ce format.",
+    @ApiResponse(responseCode = "400", description = "Champ obligatoire absent ou vide, ou email mal formé",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class), examples = @ExampleObject("{\"code\": 400, \"message\": \"clientName : ne doit pas être vide\"}")))
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
