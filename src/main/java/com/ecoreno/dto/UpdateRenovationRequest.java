@@ -4,4 +4,10 @@ import java.math.BigDecimal;
 
 import com.ecoreno.model.renovationrequest.Status;
 
-public record UpdateRenovationRequest(Status status, String description, BigDecimal estimatedAmount, String newResponsibleEmail) { }
+import io.swagger.v3.oas.annotations.media.Schema;
+
+public record UpdateRenovationRequest(
+        @Schema(description = "Nouveau statut, selon les changements autorisés") Status status,
+        String description,
+        @Schema(description = "Montant estimé en euros", example = "decimal") BigDecimal estimatedAmount,
+        @Schema(description = "Email du nouvel employé responsable, réservé aux administrateurs") String newResponsibleEmail) { }

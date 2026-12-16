@@ -11,6 +11,13 @@ import com.ecoreno.dto.LoginRequest;
 import com.ecoreno.dto.LoginResponse;
 import com.ecoreno.service.JWTService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@Tag(name = "Authentification", description = "Connexion à l'API et obtention du token")
 @RestController
 public class ApiLoginController {
 
@@ -22,6 +29,12 @@ public class ApiLoginController {
         this.authenticationManager = authenticationManager;
     }
 
+    @Operation(summary = "Se connecter",
+            description = "Seul endpoint accessible sans token. Copier le token reçu dans « Authorize » pour appeler les autres endpoints. Il est valable 1 heure.")
+    @SecurityRequirements
+    @ApiResponse(responseCode = "200", description = "Connexion réussie, le token est renvoyé", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "JSON illisible", content = @Content)
+    @ApiResponse(responseCode = "401", description = "Email ou mot de passe incorrect (réponse sans contenu)", content = @Content)
     @PostMapping("/api/auth/login")
     public LoginResponse login(@RequestBody LoginRequest loginRequest) {
         UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = new UsernamePasswordAuthenticationToken(loginRequest.email(), loginRequest.password());

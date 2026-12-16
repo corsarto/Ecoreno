@@ -12,11 +12,20 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ecoreno.dto.ClientResponse;
 import com.ecoreno.dto.CreateClientRequest;
+import com.ecoreno.dto.ErrorResponse;
 import com.ecoreno.model.client.Client;
 import com.ecoreno.service.ClientService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
+@Tag(name = "Clients", description = "Consultation et création des clients")
+@ApiResponse(responseCode = "401", description = "Token absent, invalide ou expiré (réponse sans contenu)", content = @Content)
 @RestController
 @RequestMapping("/api/clients")
 public class ApiClientController {
@@ -27,6 +36,9 @@ public class ApiClientController {
         this.clientService = clientService;
     }
 
+    @Operation(summary = "Lister les clients",
+            description = "Renvoie tous les clients. L'id d'un client sert ensuite à créer une demande de rénovation.")
+    @ApiResponse(responseCode = "200", description = "Liste des clients, vide s'il n'y en a aucun", useReturnTypeSchema = true)
     @GetMapping
     public List<ClientResponse> allClient() {
         List<Client> clientList = clientService.findAllClients();
@@ -34,6 +46,11 @@ public class ApiClientController {
         return clientListResponse;
     }
 
+    @Operation(summary = "Créer un client",
+            description = "Le nom, l'email et l'adresse du logement sont obligatoires, le téléphone est facultatif.")
+    @ApiResponse(responseCode = "201", description = "Client créé", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "Champ obligatoire absent ou vide, ou email mal formé",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class), examples = @ExampleObject("{\"code\": 400, \"message\": \"clientName : ne doit pas être vide\"}")))
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ClientResponse createClient(@RequestBody @Valid CreateClientRequest createClientRequest) {
