@@ -6,7 +6,7 @@ import com.ecoreno.model.renovationrequest.Status;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
-@Schema(example = "{\"status\": \"EN_QUALIFICATION\", \"description\": \"Isolation des combles perdus\", \"estimatedAmount\": 5200.00}")
+@Schema(example = "{\"status\": \"EN_QUALIFICATION\", \"description\": \"Description des travaux\", \"estimatedAmount\": 1234.56}")
 public record UpdateRenovationRequest(
         @Schema(description = "Nouveau statut, selon les changements autorisés") Status status,
         @Schema(description = "Nouvelle description") String description,
