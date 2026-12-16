@@ -255,5 +255,19 @@ public class RenovationRequestServiceTest {
         assertThatThrownBy(() -> renovationRequestService.updateRenovationRequest(renovationRequestId, null, null, null, "julie.moreau@ecoreno.test", "inconnu.test@ecoreno.test"))
         .isInstanceOf(EmployeeUnknownBadRequestException.class);
     }
+
+    @Test
+    void returnsAmountBaseWhenNoAmountIsPutInRequestAndStatusIsNotRecue() {
+        UUID renovationRequestId = UUID.randomUUID();
+        when(renovationRequestRepository.findById(renovationRequestId)).thenReturn(Optional.of(renovationRequestTwo));
+        when(employeeRepository.findByEmail(employeeTwo.getEmail())).thenReturn(Optional.of(employeeTwo));
+        when(renovationRequestRepository.save(any(RenovationRequest.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        RenovationRequest result = renovationRequestService.updateRenovationRequest(renovationRequestId,
+                Status.EN_QUALIFICATION, "Modification test de la description", null,
+                "julie.moreau@ecoreno.test", null);
+
+        assertThat(result.getEstimatedAmount()).isEqualTo(new BigDecimal("1000.00"));
+    }
 }
 

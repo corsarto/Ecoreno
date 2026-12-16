@@ -94,6 +94,10 @@ public class RenovationRequestService {
         if (estimatedAmount != null) {
             renovationRequest.setEstimatedAmount(estimatedAmount);
         }
+        if (renovationRequest.getEstimatedAmount() == null && renovationRequest.getStatus() != Status.RECUE) {
+            BigDecimal baseAmount = renovationRequest.getRenovationType().getBaseAmount();
+            renovationRequest.setEstimatedAmount(baseAmount);
+        }
         return renovationRequestRepository.save(renovationRequest);
     }
 
