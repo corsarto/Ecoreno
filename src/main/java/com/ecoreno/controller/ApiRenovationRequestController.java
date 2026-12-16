@@ -49,7 +49,7 @@ public class ApiRenovationRequestController {
             description = "Les deux filtres sont facultatifs et peuvent être combinés. Sans filtre, toutes les demandes sont renvoyées.")
     @ApiResponse(responseCode = "200", description = "Liste des demandes, vide si aucune ne correspond", useReturnTypeSchema = true)
     @ApiResponse(responseCode = "400", description = "Statut ou type de travaux inconnu",
-            content = @Content(schema = @Schema(implementation = ErrorResponse.class), examples = @ExampleObject("{\"code\": 400, \"message\": \"No enum constant com.ecoreno.model.renovationrequest.Status.INCONNU\"}")))
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @GetMapping
     public List<RenovationRequestResponse> listRenovationRequests(
             @Parameter(description = "Garder seulement ce statut") @RequestParam(required = false) Status status,
@@ -76,7 +76,7 @@ public class ApiRenovationRequestController {
             description = "Tout employé connecté peut consulter une demande, même s'il n'en est pas responsable.")
     @ApiResponse(responseCode = "200", description = "Demande trouvée", useReturnTypeSchema = true)
     @ApiResponse(responseCode = "400", description = "L'identifiant n'est pas un UUID",
-            content = @Content(schema = @Schema(implementation = ErrorResponse.class), examples = @ExampleObject("{\"code\": 400, \"message\": \"Invalid UUID string: abc\"}")))
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "404", description = "Aucune demande avec cet identifiant",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class), examples = @ExampleObject("{\"code\": 404, \"message\": \"Demande de rénovation introuvable\"}")))
     @GetMapping("/{id}")
