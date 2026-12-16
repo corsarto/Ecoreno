@@ -81,7 +81,7 @@ public class ApiRenovationRequestController {
             content = @Content(schema = @Schema(implementation = ErrorResponse.class), examples = @ExampleObject("{\"code\": 404, \"message\": \"Demande de rénovation introuvable\"}")))
     @GetMapping("/{id}")
     public RenovationRequestResponse getRenovationRequest(
-            @Parameter(description = "Identifiant de la demande", example = "00000000-0000-0000-0000-000000000000") @PathVariable UUID id) {
+            @Parameter(description = "Identifiant de la demande") @PathVariable UUID id) {
         RenovationRequest renovationRequestById = renovationRequestService.findRenovationRequestById(id);
         RenovationRequestResponse renovationRequestByIdResponse = RenovationRequestResponse.from(renovationRequestById);
         return renovationRequestByIdResponse;
@@ -109,7 +109,7 @@ public class ApiRenovationRequestController {
             content = @Content(schema = @Schema(implementation = ErrorResponse.class), examples = @ExampleObject("{\"code\": 404, \"message\": \"Demande de rénovation introuvable\"}")))
     @PutMapping("/{id}")
     public RenovationRequestResponse updateRenovationRequest(
-            @Parameter(description = "Identifiant de la demande", example = "00000000-0000-0000-0000-000000000000") @PathVariable UUID id,
+            @Parameter(description = "Identifiant de la demande") @PathVariable UUID id,
             @RequestBody UpdateRenovationRequest updateRenovationRequest, Authentication authentication) {
         RenovationRequest updatedRenovation = renovationRequestService.updateRenovationRequest(id, updateRenovationRequest.status(), updateRenovationRequest.description(), updateRenovationRequest.estimatedAmount(), authentication.getName(), updateRenovationRequest.newResponsibleEmail());
         RenovationRequestResponse updatedRenovationResponse = RenovationRequestResponse.from(updatedRenovation);
