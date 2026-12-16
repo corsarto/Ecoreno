@@ -23,6 +23,8 @@ import com.ecoreno.model.renovationrequest.RenovationType;
 import com.ecoreno.model.renovationrequest.Status;
 import com.ecoreno.service.RenovationRequestService;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/api/demandes")
 public class ApiRenovationRequestController {
@@ -42,7 +44,7 @@ public class ApiRenovationRequestController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public RenovationRequestResponse createRenovationRequest(@RequestBody CreateRenovationRequest createRenovationRequest, Authentication authentication) {
+    public RenovationRequestResponse createRenovationRequest(@RequestBody @Valid CreateRenovationRequest createRenovationRequest, Authentication authentication) {
         RenovationRequest createdRenovation = renovationRequestService.createRenovationRequest(createRenovationRequest.description(), createRenovationRequest.renovationType(), createRenovationRequest.clientId(), authentication.getName());
         RenovationRequestResponse createdRenovationResponse = RenovationRequestResponse.from(createdRenovation);
         return createdRenovationResponse;

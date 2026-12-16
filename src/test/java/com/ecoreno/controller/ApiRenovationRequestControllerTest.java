@@ -254,4 +254,19 @@ public class ApiRenovationRequestControllerTest {
                                 .andExpect(MockMvcResultMatchers.jsonPath("message")
                                                 .value("L'employé n'est pas connu"));
         }
+
+        @Test
+        void shouldReturnBadRequestWhenDescriptionIsMissing() throws Exception {
+                mockMvc.perform(MockMvcRequestBuilders.post("/api/demandes")
+                                .with(SecurityMockMvcRequestPostProcessors.jwt())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                                    {
+                                                        "clientId": "22222222-2222-2222-2222-000000000001",
+                                                        "renovationType": "ISOLATION"
+                                                    }
+                                                """))
+                                .andExpect(MockMvcResultMatchers.status().isBadRequest())
+                                .andExpect(MockMvcResultMatchers.jsonPath("$.code").value(400));
+        }
 }
