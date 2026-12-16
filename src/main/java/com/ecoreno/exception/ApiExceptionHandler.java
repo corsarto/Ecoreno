@@ -3,6 +3,7 @@ package com.ecoreno.exception;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -56,8 +57,10 @@ public class ApiExceptionHandler {
             MethodArgumentNotValidException methodArgumentNotValidException) {
         List<FieldError> fieldErrors = methodArgumentNotValidException.getBindingResult().getFieldErrors();
         List<String> messages = fieldErrors.stream()
-                .map(fieldError -> fieldError.getField() + " : " + fieldError.getDefaultMessage()).toList();
-        ErrorResponse errorResponse = new ErrorResponse(HttpStatus.BAD_REQUEST.value(), String.join(", ", messages));
+                .map(fieldError -> fieldError.getField() + " : " + fieldError.getDefaultMessage())
+                .toList();
+        ErrorResponse errorResponse = new ErrorResponse(HttpStatus.BAD_REQUEST.value(),
+                String.join(", ", messages));
         return errorResponse;
     }
 
@@ -67,6 +70,14 @@ public class ApiExceptionHandler {
             EmployeeUnknownBadRequestException employeeUnknownBadRequestException) {
         ErrorResponse errorResponse = new ErrorResponse(HttpStatus.BAD_REQUEST.value(),
                 employeeUnknownBadRequestException.getMessage());
+        return errorResponse;
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleHttpMessageNotReadableException() {
+        ErrorResponse errorResponse = new ErrorResponse(HttpStatus.BAD_REQUEST.value(),
+                "Le contenu de la requête est invalide");
         return errorResponse;
     }
 }
