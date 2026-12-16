@@ -9,6 +9,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 public record CreateRenovationRequest(
-        @Schema(description = "Identifiant d'un client existant", example = "uuid") @NotNull UUID clientId,
-        @Schema(description = "Description des travaux demandés") @NotBlank String description,
-        @Schema(description = "Type de travaux") @NotNull RenovationType renovationType) { }
+        @Schema(example = "uuid") @NotNull UUID clientId,
+        @NotBlank String description,
+        @NotNull RenovationType renovationType) { }
