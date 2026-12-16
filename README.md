@@ -24,6 +24,8 @@ git clone https://github.com/corsarto/Ecoreno.git
 cd Ecoreno
 ```
 
+- Copier `.env.example` en `.env` puis remplacer les trois valeurs, avec au moins 32 caractères pour la clé JWT.
+
 ## Lancement
 
 ```bash
@@ -34,8 +36,8 @@ cd Ecoreno
 - L'application est disponible sur http://localhost:8080.
 - Documentation de l'API Swagger sur http://localhost:8080/swagger-ui/index.html.
 
-- Compte de démo Admin : `matt@ecoreno.test` / `myPassword`
-- Compte de démo Employé : `john@ecoreno.test` / `myPassword`
+- Compte de démo Admin : `matt@ecoreno.test` / mot de passe fourni en fichier texte
+- Compte de démo Employé : `john@ecoreno.test` / mot de passe fourni en fichier texte
 
 ## Tests
 
