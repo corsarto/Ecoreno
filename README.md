@@ -32,6 +32,7 @@ cd Ecoreno
 
 - La base PostgreSQL démarre automatiquement avec Docker.
 - L'application est disponible sur http://localhost:8080.
+- Documentation de l'API Swagger sur http://localhost:8080/swagger-ui/index.html.
 
 - Compte de démo Admin : `matt@ecoreno.test` / `myPassword`
 - Compte de démo Employé : `john@ecoreno.test` / `myPassword`
@@ -60,4 +61,6 @@ cd Ecoreno
 
 - Liste des demandes : L'application fait des requêtes en plus pour charger les clients et les responsables, ce qui ralentira la page quand il y aura beaucoup de demandes. On pourrait tout récupérer en une seule requête (`JOIN FETCH`).
 
-- Réferences :  Si deux demandes sont créées en même temps, elles reçoivent le même numéro et la deuxième échoue. On pourrait laisser la base de données gérer le compteur de références.
+- Références : Si deux demandes sont créées en même temps, elles reçoivent le même numéro et la deuxième échoue. On pourrait laisser la base de données gérer le compteur de références.
+
+- Documentation de l'API publique : Je l'ai rendue publique pour faciliter la lecture par quelqu'un d'autre. Elle montre seulement la structure de l'API : les endpoints demandent toujours un token. En production, je l'aurais gardée pour l'entreprise, avec une connexion pour y accéder.
