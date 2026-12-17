@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link th:href="@{/css/style.css}" rel="stylesheet" />
+    <title>Demandes de rénovations</title>
+</head>
+
+<body>
+    <main class="renovation-request-main">
+        <h1>Demandes de rénovations</h1>
+        <div class="form-container">
+            <h2>Filtrer le tableau :</h2>
+            <form method="get" th:action="@{/}" class="filter-form">
+                <div class="field field-inline">
+                    <label for="status">Statut :</label>
+                    <select id="status" name="status">
+                        <option value="">Tous</option>
+                        <option th:each="allStatus : ${listAllStatus}" th:value="${allStatus}"
+                            th:text="${allStatus.label}" th:selected="${allStatus == selectedStatus}"></option>
+                    </select>
+                </div>
+                <div class="field field-inline">
+                    <label for="type">Type :</label>
+                    <select id="type" name="renovationType">
+                        <option value="">Tous</option>
+                        <option th:each="allType : ${listAllType}" th:value="${allType}" th:text="${allType.label}"
+                            th:selected="${allType == selectedType}"></option>
+                    </select>
+                </div>
+                <button type="submit" class="btn">Filtrer</button>
+            </form>
+        </div>
+        <p th:if="${#lists.isEmpty(renovationRequests)}">Aucune demande trouvée</p>
+        <table th:unless="${#lists.isEmpty(renovationRequests)}">
+            <thead>
+                <tr>
+                    <th scope="col">Référence</th>
+                    <th scope="col">Client</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Statut</th>
+                    <th scope="col">Responsable</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="requests : ${renovationRequests}">
+                    <td data-label="Référence">
+                        <a th:href="@{/demandes/{id}(id=${requests.id})}" th:text="${requests.reference}"></a>
+                    </td>
+                    <td th:text="${requests.client.name}" data-label="Client"></td>
+                    <td th:text="${requests.renovationType.label}" data-label="Type"></td>
+                    <td th:text="${requests.status.label}" data-label="Statut"></td>
+                    <td th:text="${requests.employee.name}" data-label="Responsable"></td>
+                </tr>
+            </tbody>
+        </table>
+        <a th:href="@{/demandes/nouvelle}" class="btn">Créer une nouvelle demande</a>
+    </main>
+</body>
+
+</html>
